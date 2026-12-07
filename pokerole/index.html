@@ -447,6 +447,7 @@ body.upd .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 150px)}
           <select id="dex-type" aria-label="Tipo"></select>
           <select id="dex-rank" aria-label="Rango"></select>
           <select id="dex-state" aria-label="Visti e catturati"></select>
+          <select id="dex-new" aria-label="Nuovi o classici"><option value="">Classici e nuovi</option><option value="new">Solo nuovi</option><option value="old">Solo classici</option></select>
           <select id="dex-sort" aria-label="Ordine"><option value="num">Ordine del Pokédex</option><option value="name">Nome A–Z</option><option value="rank">Rango</option></select>
         </div>
       </div>
@@ -483,11 +484,12 @@ body.upd .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 150px)}
 
   <section class="view" id="v-mosse" hidden>
     <h2>Mosse</h2>
-    <p class="lead">Tutte le mosse di Pokérole 3.0 più quelle della regione, in italiano, con le riserve di dadi. Ci sono anche le mosse Z, le mosse Dynamax e le manovre senza tipo (Fuggire, Imboscata, Contrasto…). Il testo originale del manuale resta sotto «Dettagli».</p>
+    <p class="lead">Tutte le mosse di Pokérole 3.0 più quelle della regione, in italiano, con le riserve di dadi. Ci sono anche le mosse Z, le mosse Dynamax e le manovre senza tipo (Fuggire, Imboscata, Contrasto…). Il testo originale del manuale resta sotto «Dettagli». Quelle segnate «nuova» non esistono nei giochi ufficiali.</p>
     <div class="panel row mvfilters" style="margin-bottom:12px">
       <input id="mv-q" class="grow" placeholder="Cerca mossa o effetto…" aria-label="Cerca mossa">
       <select id="mv-type" aria-label="Tipo"></select>
       <select id="mv-cat" aria-label="Categoria"><option value="">Tutte le categorie</option><option value="Physical">Fisiche</option><option value="Special">Speciali</option><option value="Support">Supporto</option><option value="Z">Mosse Z</option><option value="Max">Mosse Dynamax</option></select>
+      <select id="mv-new" aria-label="Nuove o ufficiali"><option value="">Nuove e ufficiali</option><option value="new">Solo nuove</option><option value="old">Solo ufficiali</option></select>
     </div>
     <p class="small muted" id="mv-count"></p>
     <div class="list" id="mv-list"></div>
@@ -495,10 +497,10 @@ body.upd .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 150px)}
 
   <section class="view" id="v-abilita" hidden>
     <h2>Abilità</h2>
-    <p class="lead">Ogni abilità presente nella regione con l'effetto in italiano. Quelle segnate «nuova» non esistono nel manuale e sono proposte da approvare.</p>
+    <p class="lead">Ogni abilità presente nella regione con l'effetto in italiano. Quelle segnate «nuova» non esistono nei giochi ufficiali.</p>
     <div class="panel row" style="margin-bottom:12px">
       <input id="ab-q" class="grow" placeholder="Cerca abilità…" aria-label="Cerca abilità">
-      <label class="small row" style="gap:6px"><input type="checkbox" id="ab-new"> solo nuove</label>
+      <select id="ab-new" aria-label="Nuove o ufficiali"><option value="">Nuove e ufficiali</option><option value="new">Solo nuove</option><option value="old">Solo ufficiali</option></select>
     </div>
     <div class="list" id="ab-list"></div>
   </section>
@@ -513,6 +515,10 @@ body.upd .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 150px)}
   <section class="view" id="v-strumenti" hidden>
     <h2>Strumenti evolutivi</h2>
     <p class="lead">Gli strumenti nuovi della regione e gli strumenti canon usati in modo nuovo, con chi fanno evolvere.</p>
+    <div class="panel row" style="margin-bottom:12px">
+      <input id="it-q" class="grow" placeholder="Cerca strumento o Pokémon…" aria-label="Cerca strumento">
+      <select id="it-new" aria-label="Nuovi o ufficiali"><option value="">Nuovi e ufficiali</option><option value="new">Solo nuovi</option><option value="old">Solo ufficiali</option></select>
+    </div>
     <div class="list" id="it-list"></div>
   </section>
 </main>
@@ -812,12 +818,13 @@ function renderDex(){
   $('#qmark').hidden=!pv;$('#dex-hint').hidden=pv;
   if(pv){const can=canMark();$('#qm-n').disabled=!can;$('#qm-go').disabled=!can;$('#qm-note').hidden=can}
   $('#dex-q').placeholder=pv?'Cerca per nome o numero…':'Cerca per nome, numero o abilità…';
-  const q=$('#dex-q').value.trim().toLowerCase(),ty=$('#dex-type').value,rk=pv?'':$('#dex-rank').value,so=$('#dex-sort').value,st=stSel.value;
+  const nw=$('#dex-new').value,q=$('#dex-q').value.trim().toLowerCase(),ty=$('#dex-type').value,rk=pv?'':$('#dex-rank').value,so=$('#dex-sort').value,st=stSel.value;
   let L=DATA.Pokedex.filter(p=>{
     const s=ds(p.Key),known=pv?s:2;
     if(st==='unseen'&&s!==0)return false;if(st==='seen'&&s<1)return false;if(st==='caught'&&s<2)return false;
     if(ty&&(known<1||!typesOf(p).includes(ty)))return false;
     if(rk&&p.RecommendedRank!==rk)return false;
+    if(nw&&(nw==='new')!==!!p.New)return false;
     if(q){const num=String(p.Number).padStart(3,'0');
       const hay=known===0?num:[p.Name,num,p.DexCategory,T_IT[p.Type1],T_IT[p.Type2],...(known>=2?[p.Ability1,p.Ability2,p.HiddenAbility].filter(Boolean).flatMap(a=>[a,AN(a)]):[])].join(' ').toLowerCase();if(!hay.includes(q))return false}
     return true});
@@ -947,7 +954,7 @@ function standaloneTexts(){const l=$('#lotte-lead');if(l)l.textContent='Uno scon
 /* ---------- aggiornamenti (solo versione GitHub): come nel Pokédex di Aethera ----------
    La versione nuova si scarica da sola in sottofondo; parte solo quando il giocatore tocca «Aggiorna»,
    così nessuno si ritrova la pagina ricaricata a metà lotta. I salvataggi non vengono toccati. */
-const APP_BUILD='12';
+const APP_BUILD='13';
 const UPD={reg:null,waiting:null,going:false,reloaded:false};
 function updReload(){if(UPD.reloaded)return;UPD.reloaded=true;location.reload()}
 function showUpdBar(w){UPD.waiting=w;const b=$('#updbar');if(b)b.hidden=false;document.body.classList.add('upd')}
@@ -1541,8 +1548,8 @@ function battleHTML(b){
 
 /* ======================= mosse, abilità, tipi, strumenti ======================= */
 function renderMoves(){
-  const q=$('#mv-q').value.trim().toLowerCase(),ty=$('#mv-type').value,ca=$('#mv-cat').value;
-  const L=Object.entries(DATA.Moves).filter(([n,m])=>(!ty||m.Type===ty)&&(!ca||(ca==='Z'||ca==='Max'?m.Kind===ca:String(m.Category).split('/').includes(ca)))&&(!q||n.toLowerCase().includes(q)||(m.NameIT||'').toLowerCase().includes(q)||(m.Effect||'').toLowerCase().includes(q)||(m.EffectIT||'').toLowerCase().includes(q)||(m.DescIT||'').toLowerCase().includes(q))).sort((a,b)=>MN(a[0]).localeCompare(MN(b[0]),'it'));
+  const q=$('#mv-q').value.trim().toLowerCase(),ty=$('#mv-type').value,ca=$('#mv-cat').value,nw=$('#mv-new').value;
+  const L=Object.entries(DATA.Moves).filter(([n,m])=>(!nw||(nw==='new')===!!m.New)&&(!ty||m.Type===ty)&&(!ca||(ca==='Z'||ca==='Max'?m.Kind===ca:String(m.Category).split('/').includes(ca)))&&(!q||n.toLowerCase().includes(q)||(m.NameIT||'').toLowerCase().includes(q)||(m.Effect||'').toLowerCase().includes(q)||(m.EffectIT||'').toLowerCase().includes(q)||(m.DescIT||'').toLowerCase().includes(q))).sort((a,b)=>MN(a[0]).localeCompare(MN(b[0]),'it'));
   $('#mv-count').textContent=`${L.length} mosse`;
   const show=L.slice(0,UI.mvShow||80);
   $('#mv-list').innerHTML=show.map(([n,m])=>`<div class="lrow" style="--c:${TC[m.Type]}"><div class="top"><b>${esc(MN(n))}</b>${MN(n)!==n?`<span class="small muted">${esc(n)}</span>`:''}${chip(m.Type)}<span class="small muted">${esc(CATL(m))}${m.Power?' · Potenza '+esc(PWR(m.Power)):''}${m.Accuracy1?' · '+esc(TR(m.Accuracy1)):''}${m.Accuracy2?' + '+esc(TR(m.Accuracy2)):''}${m.Damage1&&m.Power?' · Danno '+esc(TR(m.Damage1))+' + '+esc(PWR(m.Power)):''}</span>${m.New?'<span class="badge-new">nuova</span>':''}
@@ -1550,8 +1557,8 @@ function renderMoves(){
     (L.length>show.length?`<button class="btn ghost" data-act="mv-more">Mostra altre ${Math.min(80,L.length-show.length)}</button>`:'');
 }
 function renderAbilities(){
-  const q=$('#ab-q').value.trim().toLowerCase(),onlyNew=$('#ab-new').checked;
-  const L=Object.entries(DATA.Abilities).filter(([n,a])=>(!onlyNew||a.New)&&(!q||n.toLowerCase().includes(q)||(a.NameIT||'').toLowerCase().includes(q)||(a.EffectIT||'').toLowerCase().includes(q))).sort((a,b)=>(b[1].New?1:0)-(a[1].New?1:0)||AN(a[0]).localeCompare(AN(b[0]),'it'));
+  const q=$('#ab-q').value.trim().toLowerCase(),nw=$('#ab-new').value;
+  const L=Object.entries(DATA.Abilities).filter(([n,a])=>(!nw||(nw==='new')===!!a.New)&&(!q||n.toLowerCase().includes(q)||(a.NameIT||'').toLowerCase().includes(q)||(a.EffectIT||'').toLowerCase().includes(q))).sort((a,b)=>(b[1].New?1:0)-(a[1].New?1:0)||AN(a[0]).localeCompare(AN(b[0]),'it'));
   const vm=visMap();
   $('#ab-list').innerHTML=L.map(([n,a])=>{const h=[...(HOLDERS[n]||[])].filter(k=>vm(k)>=2).map(k=>SP[k]);
     return `<div class="lrow" style="--c:${a.New?'var(--warn)':'transparent'}"><div class="top"><b>${esc(AN(n))}</b>${AN(n)!==n?`<span class="small muted">${esc(n)}</span>`:''}${a.New?`<span class="badge-new">nuova${a.Origin==='card'?' · dalla scheda':''}</span>`:''}</div>
@@ -1574,11 +1581,12 @@ function renderItems(){
   const vm=visMap();
   const used={};DATA.Pokedex.forEach(p=>p.Evolutions.forEach(e=>{if(e.To&&e.Item&&vm(p.Key)>=2)(used[e.Item]=used[e.Item]||[]).push([p,e])}));
   const IT_DESC={};(DATA.Items||[]).forEach(i=>IT_DESC[i.Name]=i);
-  const names=[...new Set([...(DATA.Items||[]).map(i=>i.Name),...Object.keys(used)])];
+  const iq=$('#it-q').value.trim().toLowerCase(),inw=$('#it-new').value;
+  const names=[...new Set([...(DATA.Items||[]).map(i=>i.Name),...Object.keys(used)])].filter(n=>{const i=IT_DESC[n]||{},isNew=!!i.Name;if(inw&&(inw==='new')!==isNew)return false;if(!iq)return true;const u=(used[n]||[]).filter(([p,e])=>{const tk=BYNAME[e.To];return !(tk&&vm(tk)===0)}).flatMap(([p,e])=>[p.Name,e.To]);return [n,IN(n),i.DescriptionIT||'',i.Description||'',...u].join(' ').toLowerCase().includes(iq)});
   $('#it-list').innerHTML=names.map(n=>{const i=IT_DESC[n]||{};const u=used[n]||[];
     return `<div class="lrow" style="--c:${i.Name?'var(--gold)':'var(--line2)'}"><div class="top"><b>${esc(IN(n))}</b>${IN(n)!==n?`<span class="small muted">${esc(n)}</span>`:''}${i.Name?'<span class="badge-new">nuovo</span>':'<span class="small muted">strumento canon</span>'}</div>
       ${i.DescriptionIT||i.Description?`<p>${esc(i.DescriptionIT||i.Description)}</p>`:''}
-      <div class="who">${u.map(([p,e])=>{const tk=BYNAME[e.To];return tk&&vm(tk)===0?`<button data-sp="${esc(p.Key)}">${esc(p.Name)} → ???</button>`:`<button data-sp="${esc(tk||p.Key)}">${esc(p.Name)} → ${esc(e.To)}</button>`}).join('')||`<span class="small muted">${isPlayerView()?'Nessuna evoluzione nota per ora.':'Nessuna evoluzione registrata.'}</span>`}</div></div>`}).join('');
+      <div class="who">${u.map(([p,e])=>{const tk=BYNAME[e.To];return tk&&vm(tk)===0?`<button data-sp="${esc(p.Key)}">${esc(p.Name)} → ???</button>`:`<button data-sp="${esc(tk||p.Key)}">${esc(p.Name)} → ${esc(e.To)}</button>`}).join('')||`<span class="small muted">${isPlayerView()?'Nessuna evoluzione nota per ora.':'Nessuna evoluzione registrata.'}</span>`}</div></div>`}).join('')||'<div class="empty"><b>Nessuno strumento trovato</b></div>';
 }
 
 /* ======================= esporta / importa ======================= */
@@ -1721,9 +1729,10 @@ document.addEventListener('change',e=>{
   if(t.dataset.wild){S.house.wildSkill[t.dataset.wild]=clamp(parseInt(t.value)||0,0,5);saveHouse();return}
   const T=S.trainers[UI.trainer];
   switch(t.id){
-    case 'dex-type':case 'dex-rank':case 'dex-sort':case 'dex-state':renderDex();break;
-    case 'mv-type':case 'mv-cat':UI.mvShow=80;renderMoves();break;
+    case 'dex-type':case 'dex-rank':case 'dex-sort':case 'dex-state':case 'dex-new':renderDex();break;
+    case 'mv-type':case 'mv-cat':case 'mv-new':UI.mvShow=80;renderMoves();break;
     case 'ab-new':renderAbilities();break;
+    case 'it-new':renderItems();break;
     case 'h-will':S.house.willBonus=clamp(parseInt(t.value)||0,0,10);saveHouse();break;
     case 'h-moves':S.house.movesBonus=clamp(parseInt(t.value)||0,0,10);saveHouse();break;
     case 'h-def':S.house.defOpt=parseInt(t.value)===1?1:2;saveHouse();renderCurrent();break;
@@ -1764,6 +1773,7 @@ document.addEventListener('input',e=>{
   if(t.id==='dex-q'){renderDex();return}
   if(t.id==='mv-q'){UI.mvShow=80;renderMoves();return}
   if(t.id==='ab-q'){renderAbilities();return}
+  if(t.id==='it-q'){renderItems();return}
   const T=S.trainers[UI.trainer];
   if(T&&['t-name','t-player','t-notes'].includes(t.id)){const k={'t-name':'name','t-player':'player','t-notes':'notes'}[t.id];T[k]=t.value;saveTrainer(T);return}
   if(OV.monId&&['m-nick','m-item','m-notes'].includes(t.id)){const [Tm,m]=findMon(OV.monId);if(!m)return;const k={'m-nick':'nick','m-item':'item','m-notes':'notes'}[t.id];m[k]=t.value;saveTrainer(Tm)}

@@ -947,7 +947,7 @@ function standaloneTexts(){const l=$('#lotte-lead');if(l)l.textContent='Uno scon
 /* ---------- aggiornamenti (solo versione GitHub): come nel Pokédex di Aethera ----------
    La versione nuova si scarica da sola in sottofondo; parte solo quando il giocatore tocca «Aggiorna»,
    così nessuno si ritrova la pagina ricaricata a metà lotta. I salvataggi non vengono toccati. */
-const APP_BUILD='11';
+const APP_BUILD='12';
 const UPD={reg:null,waiting:null,going:false,reloaded:false};
 function updReload(){if(UPD.reloaded)return;UPD.reloaded=true;location.reload()}
 function showUpdBar(w){UPD.waiting=w;const b=$('#updbar');if(b)b.hidden=false;document.body.classList.add('upd')}

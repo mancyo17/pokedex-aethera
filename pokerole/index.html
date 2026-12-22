@@ -23,7 +23,7 @@
 :root{
   color-scheme:dark;
   --bg:#0b1322; --panel:#141e36; --panel2:#101830; --raise:#1b2747;
-  --text:#edf1fa; --muted:#97a8c8; --line:rgba(255,255,255,.10); --line2:rgba(255,255,255,.18);
+  --text:#edf1fa; --muted:#97a8c8; --line:rgba(var(--fg),.10); --line2:rgba(var(--fg),.18);
   --ball:#e8283a; --ball-dark:#9e1424; --gold:#ffcb05; --gold-dim:rgba(255,203,5,.14);
   --screen:#0a1d17; --screen2:#0e2b22; --lcd:#7fe3b6;
   --ok:#3fd98a; --warn:#ffa62b; --danger:#ff5d5d; --info:#5aa2ff;
@@ -31,6 +31,7 @@
   --f-body:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
   --f-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
   --r:14px; --shadow:0 8px 24px rgba(0,0,0,.35);
+  --fg:255,255,255; --text2:#cdd6ea; --lcdtext:#cfeee0; --redtext:#ffd6db; --rk-exp:#ff9db0; --rk-adv:#9cc6ff; --float:#0f1729; --navbg:rgba(11,19,34,.97);
 }
 *{box-sizing:border-box}
 html,body{background:var(--bg)}
@@ -40,7 +41,7 @@ body{
     radial-gradient(1000px 420px at 50% -160px, rgba(232,40,58,.20), transparent 70%),
     radial-gradient(800px 380px at 105% 20%, rgba(90,162,255,.12), transparent 66%),
     var(--bg);
-  background-attachment:fixed;
+  
 }
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:#3a1220}
 button{font:inherit;color:inherit}
@@ -49,7 +50,7 @@ button{font:inherit;color:inherit}
 
 /* ---------- testata ---------- */
 header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;
-  background:linear-gradient(180deg,rgba(232,40,58,.45),rgba(11,19,34,.97));border-bottom:2px solid rgba(255,203,5,.35);backdrop-filter:blur(8px)}
+  background:linear-gradient(180deg,rgba(232,40,58,.45),var(--navbg));border-bottom:2px solid rgba(255,203,5,.35);backdrop-filter:blur(8px)}
 header.top .wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-block:10px}
 .brand{display:flex;align-items:center;gap:11px;min-width:0}
 .ballicon{width:34px;height:34px;border-radius:50%;flex:none;position:relative;
@@ -58,9 +59,9 @@ header.top .wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding
 .brand b{font-family:var(--f-display);font-size:19px;letter-spacing:.3px;display:block;line-height:1.1}
 .brand small{color:var(--muted);font-size:12px;display:block}
 nav.tabs{display:flex;gap:5px;flex-wrap:wrap;margin-left:auto}
-nav.tabs button{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:999px;padding:7px 13px;cursor:pointer;font-size:13.5px;transition:background .15s,border-color .15s}
+nav.tabs button{background:rgba(var(--fg),.04);border:1px solid var(--line);border-radius:999px;padding:7px 13px;cursor:pointer;font-size:13.5px;transition:background .15s,border-color .15s}
 nav.tabs button:hover{border-color:var(--line2)}
-nav.tabs button[aria-current="page"]{background:linear-gradient(180deg,rgba(232,40,58,.32),rgba(232,40,58,.12));border-color:var(--ball);color:#ffe2e5}
+nav.tabs button[aria-current="page"]{background:linear-gradient(180deg,rgba(232,40,58,.32),rgba(232,40,58,.12));border-color:var(--ball);color:var(--redtext)}
 .savepill{font-size:11.5px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
 .savepill.db{color:var(--ok);border-color:rgba(63,217,138,.4)}
 .bottomnav{display:none}
@@ -78,7 +79,7 @@ h3{font-size:16px}
 .muted{color:var(--muted)}
 .small{font-size:12.5px}
 .mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
-input,select,textarea{font:inherit;color:var(--text);background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}
+input,select,textarea{font:inherit;color:var(--text);background:rgba(var(--fg),.05);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}
 input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
 select option{background:var(--panel)}
 textarea{width:100%;min-height:70px;resize:vertical}
@@ -87,21 +88,21 @@ input[type=number]{width:76px}
 .btn:hover{filter:brightness(1.15)}
 .btn:active{transform:scale(.97)}
 .btn.ghost{background:transparent;border-color:var(--line2);color:var(--text)}
-.btn.red{background:rgba(232,40,58,.16);border-color:var(--ball);color:#ffd6db}
+.btn.red{background:rgba(232,40,58,.16);border-color:var(--ball);color:var(--redtext)}
 .btn.danger{background:rgba(255,93,93,.1);border-color:var(--danger);color:var(--danger)}
 .btn.sm{padding:4px 9px;font-size:12.5px;border-radius:8px}
 .btn[disabled]{opacity:.4;cursor:not-allowed}
 .chip{display:inline-flex;align-items:center;padding:1px 9px;border-radius:999px;font-size:11.5px;font-weight:700;color:#0b1322;letter-spacing:.2px;white-space:nowrap}
 .rank{display:inline-block;font-size:11px;font-weight:700;padding:1px 8px;border-radius:7px;border:1px solid var(--line2);color:var(--muted);white-space:nowrap}
 .rank[data-r="Ace"],.rank[data-r="Master"]{color:var(--gold);border-color:rgba(255,203,5,.5)}
-.rank[data-r="Expert"]{color:#ff9db0;border-color:rgba(255,157,176,.45)}
-.rank[data-r="Advanced"]{color:#9cc6ff;border-color:rgba(156,198,255,.45)}
+.rank[data-r="Expert"]{color:var(--rk-exp);border-color:rgba(255,157,176,.45)}
+.rank[data-r="Advanced"]{color:var(--rk-adv);border-color:rgba(156,198,255,.45)}
 .badge-new{font-size:10.5px;font-weight:700;color:var(--warn);border:1px solid rgba(255,166,43,.5);border-radius:6px;padding:0 6px}
 .empty{border:1px dashed var(--line2);border-radius:var(--r);padding:26px;text-align:center;color:var(--muted)}
 .empty b{display:block;color:var(--text);font-family:var(--f-display);font-size:17px;margin-bottom:4px}
 
 /* ---------- Pokédex ---------- */
-.device{border:1px solid rgba(232,40,58,.45);border-radius:20px;padding:14px;background:linear-gradient(180deg,rgba(232,40,58,.18),rgba(255,255,255,.02) 120px);box-shadow:var(--shadow);margin-bottom:14px}
+.device{border:1px solid rgba(232,40,58,.45);border-radius:20px;padding:14px;background:linear-gradient(180deg,rgba(232,40,58,.18),rgba(var(--fg),.02) 120px);box-shadow:var(--shadow);margin-bottom:14px}
 .lights{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 .lens{width:42px;height:42px;border-radius:50%;flex:none;background:radial-gradient(circle at 32% 30%,#c4ebff,#2f7fd0 55%,#124a86);border:3px solid #e9e9e9;box-shadow:0 0 14px rgba(58,167,255,.5)}
 .led{width:11px;height:11px;border-radius:50%}
@@ -115,8 +116,8 @@ input[type=number]{width:76px}
 .dexcard .num{font-family:var(--f-mono);font-size:11.5px;color:var(--gold);font-weight:700}
 .dexcard .nm{font-weight:600;font-size:14px;line-height:1.2;overflow-wrap:anywhere}
 .dexcard .tl{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
-.sprite{width:58px;height:58px;flex:none;object-fit:contain;border-radius:12px;background:radial-gradient(circle at 50% 60%,rgba(255,255,255,.08),transparent 68%);filter:drop-shadow(0 2px 4px rgba(0,0,0,.45))}
-.sprite.ph{position:relative;background:linear-gradient(180deg,rgba(232,40,58,.3) 0 47%,rgba(255,255,255,.08) 53% 100%);border:1px solid var(--line);opacity:.6;filter:none;border-radius:50%}
+.sprite{width:58px;height:58px;flex:none;object-fit:contain;border-radius:12px;background:radial-gradient(circle at 50% 60%,rgba(var(--fg),.08),transparent 68%);filter:drop-shadow(0 2px 4px rgba(0,0,0,.45))}
+.sprite.ph{position:relative;background:linear-gradient(180deg,rgba(232,40,58,.3) 0 47%,rgba(var(--fg),.08) 53% 100%);border:1px solid var(--line);opacity:.6;filter:none;border-radius:50%}
 .sprite.big{width:150px;height:150px}
 .sprite.sm{width:40px;height:40px}
 .sprite.xs{width:30px;height:30px}
@@ -149,11 +150,11 @@ input[type=number]{width:76px}
 .ab{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
 .ab:first-of-type{border-top:0;padding-top:0;margin-top:0}
 .ab b{font-size:14px}
-.ab p{margin:3px 0 0;color:#cdd6ea;font-size:13px}
+.ab p{margin:3px 0 0;color:var(--text2);font-size:13px}
 .ab .en{color:var(--muted);font-size:12px;font-style:italic}
-.flavor{font-style:italic;color:#cdd6ea;margin:0}
+.flavor{font-style:italic;color:var(--text2);margin:0}
 .evo{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.evo .node{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:12px;padding:4px 10px 4px 4px;background:rgba(255,255,255,.03);cursor:pointer}
+.evo .node{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:12px;padding:4px 10px 4px 4px;background:rgba(var(--fg),.03);cursor:pointer}
 .evo .node.cur{border-color:var(--gold)}
 .evo .node.off{cursor:default;opacity:.7;padding-left:10px}
 .evo .arr{color:var(--muted);font-size:12px;max-width:260px}
@@ -161,7 +162,7 @@ input[type=number]{width:76px}
 .mvgroup:first-child{border-top:0}
 .mvgroup .rk{font-size:12px;color:var(--muted);padding-top:3px}
 .mvlist{display:flex;gap:5px;flex-wrap:wrap}
-.mv{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;padding:3px 9px 3px 4px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.03);cursor:pointer}
+.mv{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;padding:3px 9px 3px 4px;border-radius:9px;border:1px solid var(--line);background:rgba(var(--fg),.03);cursor:pointer}
 .mv:hover{border-color:var(--line2)}
 .mv i{width:8px;height:16px;border-radius:3px;flex:none}
 .mv.new{border-color:rgba(255,166,43,.5)}
@@ -199,28 +200,28 @@ input[type=number]{width:76px}
 .sec{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:18px 0 10px}
 .counter{font-size:12px;font-weight:700;padding:1px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
 .stepper{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:9px;overflow:hidden}
-.stepper button{background:rgba(255,255,255,.05);border:0;width:28px;height:28px;cursor:pointer;font-size:15px}
+.stepper button{background:rgba(var(--fg),.05);border:0;width:28px;height:28px;cursor:pointer;font-size:15px}
 .stepper button:disabled{opacity:.3;cursor:not-allowed}
 .stepper b{font-family:var(--f-mono);min-width:30px;text-align:center;font-size:13.5px}
 .statgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-.stat{border:1px solid var(--line);border-radius:11px;padding:7px 9px;display:flex;flex-direction:column;gap:3px;background:rgba(255,255,255,.02)}
+.stat{border:1px solid var(--line);border-radius:11px;padding:7px 9px;display:flex;flex-direction:column;gap:3px;background:rgba(var(--fg),.02)}
 .stat .t{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
 .stat .v{font-family:var(--f-mono);font-size:19px;font-weight:700}
 .stat .f{font-size:11px;color:var(--muted)}
 .trackers{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
-.track{border:1px solid var(--line);border-radius:12px;padding:9px 11px;background:rgba(255,255,255,.02);display:flex;flex-direction:column;gap:6px}
+.track{border:1px solid var(--line);border-radius:12px;padding:9px 11px;background:rgba(var(--fg),.02);display:flex;flex-direction:column;gap:6px}
 .track .top{display:flex;align-items:center;gap:8px}
 .track .top b{font-family:var(--f-mono);font-size:18px}
 .track .top .btns{margin-left:auto;display:flex;gap:4px}
 .status{display:flex;gap:5px;flex-wrap:wrap}
-.st{font-size:11.5px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);cursor:pointer;background:rgba(255,255,255,.02)}
-.st[aria-pressed="true"]{color:#ffd0d0;border-color:var(--danger);background:rgba(255,93,93,.14);font-weight:600}
+.st{font-size:11.5px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);cursor:pointer;background:rgba(var(--fg),.02)}
+.st[aria-pressed="true"]{color:var(--redtext);border-color:var(--danger);background:rgba(255,93,93,.14);font-weight:600}
 .known{display:grid;gap:8px}
-.kmove{border:1px solid var(--line);border-radius:12px;padding:9px 11px;background:rgba(255,255,255,.02);display:grid;gap:6px;position:relative}
+.kmove{border:1px solid var(--line);border-radius:12px;padding:9px 11px;background:rgba(var(--fg),.02);display:grid;gap:6px;position:relative}
 .kmove::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:3px;background:var(--c,#777)}
 .kmove .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .kmove .top b{font-size:14px}
-.kmove .eff{font-size:12.5px;color:#cdd6ea}
+.kmove .eff{font-size:12.5px;color:var(--text2)}
 .dice{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
 .die{width:24px;height:24px;border-radius:6px;display:grid;place-items:center;font-family:var(--f-mono);font-size:12.5px;font-weight:700;background:#0a1120;border:1px solid var(--line2);color:var(--muted)}
 .die.ok{background:rgba(63,217,138,.18);border-color:var(--ok);color:var(--ok)}
@@ -228,7 +229,7 @@ input[type=number]{width:76px}
 .result{font-size:13px;border:1px dashed var(--line2);border-radius:10px;padding:6px 9px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .result b{font-family:var(--f-mono);font-size:16px;color:var(--gold)}
 .picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px;max-height:46vh;overflow-y:auto;padding:2px}
-.pick{border:1px solid var(--line);border-radius:10px;padding:6px 9px;background:rgba(255,255,255,.02);cursor:pointer;text-align:left;font-size:13px;display:flex;gap:7px;align-items:center}
+.pick{border:1px solid var(--line);border-radius:10px;padding:6px 9px;background:rgba(var(--fg),.02);cursor:pointer;text-align:left;font-size:13px;display:flex;gap:7px;align-items:center}
 .pick:hover{border-color:var(--gold)}
 .pick[disabled]{opacity:.4;cursor:not-allowed}
 .confirm{border:1px solid var(--danger);background:rgba(255,93,93,.08);border-radius:10px;padding:8px 10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}
@@ -250,9 +251,9 @@ input[type=number]{width:76px}
 .lrow::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c,transparent)}
 .lrow .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .lrow .top b{font-size:14.5px}
-.lrow p{margin:0;font-size:13px;color:#cdd6ea}
+.lrow p{margin:0;font-size:13px;color:var(--text2)}
 .who{display:flex;gap:4px;flex-wrap:wrap}
-.who button{font-size:11.5px;padding:1px 8px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.03);cursor:pointer}
+.who button{font-size:11.5px;padding:1px 8px;border-radius:8px;border:1px solid var(--line);background:rgba(var(--fg),.03);cursor:pointer}
 .who button:hover{border-color:var(--gold)}
 .typegrid{display:flex;gap:6px;flex-wrap:wrap}
 .tsel{cursor:pointer;opacity:.45;border:2px solid transparent;font-size:12.5px;padding:3px 11px}
@@ -261,7 +262,7 @@ input[type=number]{width:76px}
 .effrow:first-child{border-top:0}
 .effrow .m{font-family:var(--f-mono);font-weight:700;font-size:15px}
 details summary{cursor:pointer;color:var(--muted);font-size:12.5px}
-.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:70;background:#0f1729;border:1.5px solid var(--gold);border-radius:999px;padding:9px 16px;font-size:13px;max-width:88vw;text-align:center;transition:opacity .2s,transform .2s}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:70;background:var(--float);border:1.5px solid var(--gold);border-radius:999px;padding:9px 16px;font-size:13px;max-width:88vw;text-align:center;transition:opacity .2s,transform .2s}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .loading{display:grid;place-items:center;gap:10px;padding:60px 0;color:var(--muted)}
 .loading.loaderr{max-width:560px;margin:0 auto;text-align:center;gap:14px;color:var(--text,#e8eefc);padding:48px 16px}
@@ -278,12 +279,12 @@ details summary{cursor:pointer;color:var(--muted);font-size:12.5px}
 .guide .ghead .x{background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.3);border-radius:10px;width:34px;height:34px;cursor:pointer;font-size:17px;flex:none}
 .guide .gbody{padding:18px 18px 8px;display:grid;gap:12px;min-height:300px;align-content:start}
 .guide h2{font-size:22px}
-.guide p{margin:0;color:#d8dfee;line-height:1.55}
-.guide ul{margin:0;padding-left:18px;display:grid;gap:6px;color:#d8dfee}
+.guide p{margin:0;color:var(--text2);line-height:1.55}
+.guide ul{margin:0;padding-left:18px;display:grid;gap:6px;color:var(--text2)}
 .guide li b,.guide p b{color:var(--text)}
 .guide .visual{border:1px solid var(--line);border-radius:12px;background:var(--panel2);padding:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .formula{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13px}
-.formula span{border:1px solid var(--line2);border-radius:8px;padding:3px 8px;background:rgba(255,255,255,.03)}
+.formula span{border:1px solid var(--line2);border-radius:8px;padding:3px 8px;background:rgba(var(--fg),.03)}
 .formula b{font-family:var(--f-mono);color:var(--gold);font-size:15px}
 .guide .gfoot{display:flex;align-items:center;gap:8px;padding:12px 16px 16px;flex-wrap:wrap}
 .gdots{display:flex;gap:5px;flex-wrap:wrap}
@@ -306,7 +307,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:12.5px}
 .seg{display:inline-flex;gap:4px;flex-wrap:wrap}
 .lockbox{border:1px dashed var(--line2);border-radius:12px;padding:12px 14px;color:var(--muted);font-size:13px;display:flex;gap:10px;align-items:center}
 .rolebtn[aria-pressed="true"]{border-color:var(--lcd);color:var(--lcd);background:rgba(127,227,182,.1)}
-.rolebar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1px solid rgba(127,227,182,.45);background:rgba(127,227,182,.08);color:#cfeee0;border-radius:12px;padding:8px 12px;margin-bottom:14px;font-size:13px}
+.rolebar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1px solid rgba(127,227,182,.45);background:rgba(127,227,182,.08);color:var(--lcdtext);border-radius:12px;padding:8px 12px;margin-bottom:14px;font-size:13px}
 .rolebar[hidden]{display:none}
 #dex-q{flex:1 1 240px}
 .qmark{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;margin:0 0 12px;padding:10px 12px;border-radius:14px;background:rgba(255,203,5,.08);border:1px solid rgba(255,203,5,.45)}
@@ -385,9 +386,9 @@ details summary{cursor:pointer;color:var(--muted);font-size:12.5px}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (max-width:760px){
   nav.tabs{display:none}
-  .bottomnav{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(58px,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(11,19,34,.97);backdrop-filter:blur(10px);border-top:1px solid rgba(255,203,5,.3);
+  .bottomnav{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--navbg);backdrop-filter:blur(10px);border-top:1px solid rgba(255,203,5,.3);
     padding:6px max(4px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-left,0px));overflow-x:auto}
-  .bottomnav button{background:none;border:0;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;padding:4px 2px;cursor:pointer}
+  .bottomnav button{background:none;border:0;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;padding:4px 0;cursor:pointer;min-width:0;white-space:nowrap;overflow:hidden}
   .bottomnav button span{font-family:var(--f-display);font-size:15px;line-height:1}
   .bottomnav button[aria-current="page"]{color:var(--gold)}
   main{padding-bottom:96px}
@@ -401,7 +402,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:12.5px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media (max-width:600px){.mvfilters{flex-wrap:wrap}.mvfilters #mv-q{flex:1 1 100%;min-width:0}.mvfilters select{flex:1 1 0;min-width:0}}
-.updbar{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 76px);z-index:65;display:flex;align-items:center;gap:12px;max-width:620px;margin:0 auto;background:#0f1729;border:1.5px solid var(--gold);border-radius:14px;padding:10px 12px;box-shadow:0 10px 30px #0008;color:#f2f4f8}
+.updbar{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 76px);z-index:65;display:flex;align-items:center;gap:12px;max-width:620px;margin:0 auto;background:var(--float);border:1.5px solid var(--gold);border-radius:14px;padding:10px 12px;box-shadow:0 10px 30px #0008;color:#f2f4f8}
 .updbar span{flex:1;font-size:13.5px;line-height:1.35}
 .updbar button{flex:none;background:var(--gold);color:#1a1205;border:0;border-radius:10px;padding:9px 16px;font-weight:700;font-size:14px;cursor:pointer}
 @media (min-width:900px){.updbar{bottom:20px}}
@@ -413,7 +414,112 @@ body.upd .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 150px)}
 .ttab{overflow-x:auto;margin:6px 0}.ttab table{width:100%;border-collapse:collapse;font-size:13px}.ttab th,.ttab td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}.ttab th{color:var(--muted);font-weight:600;font-size:12px}
 .steps{margin:6px 0;padding-left:20px;line-height:1.5}.steps li{margin:4px 0}
 .tstep{border-left:3px solid var(--line2);padding:4px 0 4px 10px;margin:4px 0}
+
+/* ================= aggiornamento: temi, Pokédex, schede ================= */
+html[data-theme="oled"]{--bg:#000; --panel:#0a0e18; --panel2:#06080f; --raise:#141b2c; --float:#0a0e18; --navbg:rgba(0,0,0,.97); --screen:#04120d; --screen2:#071a13}
+html[data-theme="oled"] body{background:#000}
+html[data-theme="light"]{color-scheme:light;
+  --bg:#eef1f7; --panel:#ffffff; --panel2:#f4f6fb; --raise:#e6ebf5; --text:#172033; --muted:#55627a; --text2:#33405a;
+  --line:rgba(16,28,60,.13); --line2:rgba(16,28,60,.24); --fg:16,28,60; --gold:#8a5a00; --gold-dim:rgba(200,140,0,.13);
+  --screen:#e4f2ea; --screen2:#d9eee3; --lcd:#0b6846; --lcdtext:#0b5a3e; --redtext:#a3182a; --rk-exp:#b0264a; --rk-adv:#1f5fb8;
+  --ok:#128a4c; --warn:#b05c00; --danger:#c62828; --info:#1f66cc; --float:#172033; --navbg:rgba(255,255,255,.97); --shadow:0 6px 18px rgba(20,35,70,.10)}
+html[data-theme="light"] body{background:radial-gradient(1000px 420px at 50% -160px,rgba(232,40,58,.16),transparent 70%),var(--bg)}
+html[data-theme="light"] header.top{background:linear-gradient(180deg,#c81f31,#a3182a);border-bottom-color:rgba(255,203,5,.7);color:#fff}
+html[data-theme="light"] header.top .brand small{color:#ffd9de}
+html[data-theme="light"] header.top .btn.ghost,html[data-theme="light"] header.top nav.tabs button{color:#fff;border-color:rgba(255,255,255,.45);background:rgba(255,255,255,.10)}
+html[data-theme="light"] header.top nav.tabs button[aria-current="page"]{background:#fff;color:#a3182a;border-color:#fff}
+html[data-theme="light"] .savepill{color:#ffe9ec;border-color:rgba(255,255,255,.4)}
+html[data-theme="light"] .savepill.db{color:#d7ffe9;border-color:rgba(255,255,255,.5)}
+html[data-theme="light"] .toast,html[data-theme="light"] .updbar{color:#f2f4f8}
+html[data-theme="light"] .toast .btn,html[data-theme="light"] .updbar .btn{color:#ffcb05;border-color:#ffcb05}
+html[data-theme="light"] .sprite{filter:drop-shadow(0 2px 3px rgba(20,35,70,.25))}
+html[data-theme="light"] .sprite.sil{filter:brightness(0) opacity(.75)}
+html[data-theme="light"] .dexcard.unseen{background:var(--panel2)}
+html[data-theme="light"] .bottomnav{border-top-color:var(--line2)}
+html[data-theme="light"] .bottomnav button[aria-current="page"]{color:#c81f31}
+html[data-theme="light"] .rank[data-r="Ace"],html[data-theme="light"] .rank[data-r="Master"]{border-color:rgba(138,90,0,.5)}
+html[data-theme="light"] .ov{background:rgba(20,30,55,.55)}
+html[data-text="s"] body{zoom:.92} html[data-text="l"] body{zoom:1.12}
+html[data-motion="off"] *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+
+@keyframes viewin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes sheetin{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes ovin{from{opacity:0}to{opacity:1}}
+section.view:not([hidden]){animation:viewin .18s ease-out}
+.ov:not([hidden]){animation:ovin .14s ease-out}
+.ov:not([hidden])>.sheet{animation:sheetin .2s cubic-bezier(.2,.9,.3,1)}
+.ov{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+button,select,input,[data-sp],[data-move]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.btn:active,.dexcard:active,nav.tabs button:active,.bottomnav button:active{transform:scale(.97)}
+.lrow,.kmove{content-visibility:auto;contain-intrinsic-size:auto 120px}
+
+/* barra del Pokédex */
+.dexbar{display:flex;gap:8px;align-items:center}
+.dexbar .q{position:relative;flex:1;min-width:0;display:flex}
+.dexbar .q input{flex:1;padding-right:34px}
+.qclear{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:8px;border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:14px}
+.ibtn{flex:none;min-width:40px;height:38px;padding:0 10px;border-radius:10px;border:1px solid var(--line2);background:rgba(var(--fg),.05);cursor:pointer;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.ibtn:hover{border-color:var(--gold)} .ibtn[aria-pressed="true"],.ibtn[aria-expanded="true"]{border-color:var(--gold);color:var(--gold);background:var(--gold-dim)}
+.ibtn .n{font-family:var(--f-mono);font-size:11px;background:var(--gold);color:#1a1205;border-radius:999px;padding:0 6px;font-weight:700}
+.dexfilters{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px;margin-top:8px}
+@media (max-width:560px){.dexbar{flex-wrap:wrap}.dexbar .q{flex:1 1 100%}.dexbar #dex-fbtn{flex:1}}
+.dexfilters[hidden]{display:none}
+.dexfilters select,.dexfilters .ibtn{width:100%}
+.viewseg{display:inline-flex;border:1px solid var(--line2);border-radius:10px;overflow:hidden;flex:none}
+.viewseg button{border:0;background:transparent;width:36px;height:36px;cursor:pointer;font-size:15px;color:var(--muted)}
+.viewseg button[aria-pressed="true"]{background:var(--gold-dim);color:var(--gold)}
+
+/* carte del Pokédex: tinta del tipo, tre viste */
+.dexcard{position:relative;background:linear-gradient(135deg,color-mix(in srgb,var(--tc,transparent) 17%,var(--panel)),var(--panel) 62%);content-visibility:auto;contain-intrinsic-size:auto 78px}
+.dexcard .fav{position:absolute;top:6px;right:8px;color:var(--gold);font-size:13px;line-height:1}
+.dexgrid[data-view="grid"]{grid-template-columns:repeat(auto-fill,minmax(148px,1fr))}
+.dexgrid[data-view="grid"] .dexcard{flex-direction:column;text-align:center;padding:12px 8px 10px;gap:6px;contain-intrinsic-size:auto 176px}
+.dexgrid[data-view="grid"] .dexcard .sprite{width:84px;height:84px}
+.dexgrid[data-view="grid"] .dexcard .info{align-items:center;width:100%}
+.dexgrid[data-view="grid"] .dexcard .tl{justify-content:center}
+.dexgrid[data-view="list"]{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.dexgrid[data-view="compact"]{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:7px}
+.dexgrid[data-view="compact"] .dexcard{flex-direction:column;text-align:center;padding:8px 4px;gap:3px;contain-intrinsic-size:auto 104px}
+.dexgrid[data-view="compact"] .dexcard .sprite{width:52px;height:52px}
+.dexgrid[data-view="compact"] .dexcard .info{align-items:center;width:100%;gap:1px}
+.dexgrid[data-view="compact"] .dexcard .tl{display:none}
+.dexgrid[data-view="compact"] .dexcard .nm{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.dexgrid[data-view="compact"] .dexcard .num{font-size:10.5px;justify-content:center}
+.dexgrid[data-view="grid"] .dexcard .num{justify-content:center}
+@media (max-width:760px){.device{padding:10px;border-radius:16px}.lights{margin-bottom:8px}.lens{width:30px;height:30px;border-width:2px}
+  .dexgrid[data-view="list"]{grid-template-columns:1fr}}
+
+/* scheda della specie */
+.sheethead .hb{background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.3);border-radius:10px;width:36px;height:36px;cursor:pointer;font-size:19px;line-height:1;flex:none;color:#fff}
+.sheethead .hb:disabled{opacity:.35;cursor:default}
+.sheethead h2{min-width:0;overflow-wrap:anywhere}
+.sheethead .hb.sp{margin-left:auto}.sheethead .hb~.x{margin-left:0}
+.spact{display:flex;gap:8px;flex-wrap:wrap}
+.mu{display:grid;gap:6px}
+.mu .r{display:grid;grid-template-columns:118px 1fr;gap:8px;align-items:start;font-size:12.5px}
+.mu .r>span:first-child{color:var(--muted)} .mu .r b{color:var(--text)}
+.mu .chips{display:flex;gap:4px;flex-wrap:wrap}
+@media (max-width:480px){.mu .r{grid-template-columns:1fr;gap:3px}}
+/* confronto */
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cmp .c{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--panel2);display:grid;gap:6px;justify-items:center;text-align:center;min-width:0}
+.cmpt{width:100%;border-collapse:collapse;font-size:13px}
+.cmpt td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:center}
+.cmpt td:nth-child(2){color:var(--muted);font-size:12px;width:34%}
+.cmpt .win{color:var(--ok);font-weight:700}
+/* impostazioni */
+.prefs{display:grid;gap:14px}
+.prow{display:grid;gap:6px}
+.prow>span{font-size:12.5px;color:var(--muted)}
+.pseg{display:flex;gap:6px;flex-wrap:wrap}
+.pseg button{flex:1 1 auto;border:1px solid var(--line2);background:transparent;border-radius:10px;padding:8px 10px;cursor:pointer;font-size:13px}
+.pseg button[aria-pressed="true"]{border-color:var(--gold);background:var(--gold-dim);color:var(--gold);font-weight:600}
+#totop{position:fixed;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 80px);z-index:39;width:42px;height:42px;border-radius:50%;border:1px solid var(--line2);background:var(--panel);color:var(--text);box-shadow:var(--shadow);cursor:pointer;font-size:17px}
+#totop[hidden]{display:none}
+@media (max-width:600px){.mvfilters select{flex:1 1 40%}}
+@media (min-width:761px){#totop{bottom:20px}}
 </style>
+<script>try{var __p=JSON.parse(localStorage.getItem('aethera-prefs')||'{}'),__t=__p.theme||'dark';if(__t==='auto')__t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';var __h=document.documentElement;__h.dataset.theme=__t;if(__p.text)__h.dataset.text=__p.text;if(__p.motion==='off')__h.dataset.motion='off'}catch(e){}</script>
 
 <header class="top">
   <div class="wrap">
@@ -422,6 +528,7 @@ body.upd .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 150px)}
     <nav class="tabs" id="tabs" aria-label="Sezioni"></nav>
     <span class="savepill" id="savepill" title="Dove vengono salvati allenatori e lotte">Solo su questo dispositivo</span>
     <button class="btn ghost sm guidebtn" data-act="guide" aria-label="Apri la guida">Guida</button>
+    <button class="btn ghost sm" data-act="prefs" aria-label="Impostazioni" title="Impostazioni">⚙</button>
     <button class="btn ghost sm rolebtn" id="rolebtn" data-act="as-player" aria-pressed="false" hidden>Vista: GM</button>
   </div>
 </header>
@@ -442,13 +549,21 @@ body.upd .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 150px)}
       </form>
       <div class="screen">
         <div class="lcd" id="dex-lcd"></div>
-        <div class="row">
-          <input id="dex-q" class="grow" placeholder="Cerca per nome, numero o abilità…" aria-label="Cerca">
+        <div class="dexbar">
+          <span class="q"><input id="dex-q" type="search" enterkeyhint="search" placeholder="Cerca per nome, numero o abilità…" aria-label="Cerca"><button class="qclear" data-act="dex-clear" aria-label="Cancella la ricerca" hidden>✕</button></span>
+          <button class="ibtn" id="dex-fbtn" data-act="dex-filters" aria-expanded="false" aria-controls="dex-filters">Filtri<span class="n" id="dex-fn" hidden>0</span></button>
+          <span class="viewseg" role="group" aria-label="Vista"><button data-act="dex-view" data-v="grid" aria-label="Griglia" title="Griglia">▦</button><button data-act="dex-view" data-v="list" aria-label="Lista" title="Lista">☰</button><button data-act="dex-view" data-v="compact" aria-label="Compatta" title="Compatta">▪▪</button></span>
+        </div>
+        <div class="dexfilters" id="dex-filters" hidden>
           <select id="dex-type" aria-label="Tipo"></select>
+          <select id="dex-type2" aria-label="Secondo tipo"></select>
           <select id="dex-rank" aria-label="Rango"></select>
           <select id="dex-state" aria-label="Visti e catturati"></select>
           <select id="dex-new" aria-label="Nuovi o classici"><option value="">Classici e nuovi</option><option value="new">Solo nuovi</option><option value="old">Solo classici</option></select>
-          <select id="dex-sort" aria-label="Ordine"><option value="num">Ordine del Pokédex</option><option value="name">Nome A–Z</option><option value="rank">Rango</option></select>
+          <select id="dex-sort" aria-label="Ordine"><option value="num">Ordine del Pokédex</option><option value="name">Nome A–Z</option><option value="rank">Rango</option><option value="hp">PS base (dal più alto)</option><option value="tot">Attributi totali (dal più alto)</option><option value="height">Altezza</option><option value="weight">Peso</option></select>
+          <button class="ibtn" id="dex-fav" data-act="dex-fav" aria-pressed="false">★ Solo preferiti</button>
+          <button class="ibtn" data-act="dex-random">Pokémon a caso</button>
+          <button class="ibtn" data-act="dex-reset">Azzera filtri</button>
         </div>
       </div>
     </div>
@@ -536,6 +651,7 @@ body.upd .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 150px)}
     <div class="evo-btns"><button class="btn ghost sm" data-evo="sound" id="evo-sound" aria-pressed="true">Suono: sì</button><span class="grow"></span>
       <button class="btn ghost sm" data-evo="skip" id="evo-skip">Salta</button><button class="btn" data-evo="close" id="evo-close" hidden>Continua</button></div></div>
 </div>
+<button id="totop" data-act="totop" aria-label="Torna su" hidden>↑</button>
 <div class="toast" id="toast" role="status"></div>
 <div class="updbar" id="updbar" role="status" hidden><span>✨ C'è una versione nuova dell'app. I tuoi dati restano dove sono.</span><button type="button" data-act="app-update">Aggiorna</button></div>
 <input type="file" id="import-file" accept=".json,application/json" hidden>
@@ -701,12 +817,12 @@ const ri=r=>RANKS.indexOf(r);
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),2600)}
 const chip=t=>`<span class="chip" style="background:${TC[t]||'#888'}">${esc(T_IT[t]||t)}</span>`;
 const rankTag=r=>`<span class="rank" data-r="${esc(r)}">${esc(r)}</span>`;
-const sprite=(sp,cls='')=>sp&&sp.Image?`<img class="sprite ${cls}" src="${esc(sp.Image)}" alt="${esc(sp.Name)}" loading="lazy">`:`<span class="sprite ph ${cls}" role="img" aria-label="Pokémon canon, immagine non inclusa"></span>`;
+const sprite=(sp,cls='')=>sp&&sp.Image?`<img class="sprite ${cls}" src="${esc(sp.Image)}" alt="${esc(sp.Name)}" loading="lazy" decoding="async">`:`<span class="sprite ph ${cls}" role="img" aria-label="Pokémon canon, immagine non inclusa"></span>`;
 // nomi italiani da mostrare; dentro l'app (e nei salvataggi) restano le chiavi inglesi
 const MN=n=>{const m=DATA&&DATA.Moves[n];return (m&&m.NameIT)||n};
 const AN=n=>{const a=DATA&&DATA.Abilities[n];return (a&&a.NameIT)||n};
 const IN=n=>(DATA&&DATA.ItemNamesIT&&DATA.ItemNamesIT[n])||n;
-const silSprite=(sp,cls='')=>sp&&sp.Image?`<img class="sprite sil ${cls}" src="${esc(sp.Image)}" alt="Pokémon non ancora visto" loading="lazy" draggable="false">`:`<span class="sprite ph ${cls}" role="img" aria-label="Pokémon non ancora visto"></span>`;
+const silSprite=(sp,cls='')=>sp&&sp.Image?`<img class="sprite sil ${cls}" src="${esc(sp.Image)}" alt="Pokémon non ancora visto" loading="lazy" decoding="async" draggable="false">`:`<span class="sprite ph ${cls}" role="img" aria-label="Pokémon non ancora visto"></span>`;
 const typesOf=sp=>[sp.Type1,sp.Type2].filter(Boolean);
 const slug=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 
@@ -802,8 +918,8 @@ function renderTabs(){
   $('#tabs').innerHTML=T.map(([k,l])=>`<button data-tab="${k}" ${UI.tab===k?'aria-current="page"':''}>${l}</button>`).join('');
   $('#bottomnav').innerHTML=T.map(([k,l,i])=>`<button data-tab="${k}" ${UI.tab===k?'aria-current="page"':''}><span aria-hidden="true">${i}</span>${l}</button>`).join('');
 }
-function go(tab){if(!DATA)return;if(!visTabs().some(t=>t[0]===tab))tab='pokedex';UI.tab=tab;document.querySelectorAll('section.view').forEach(s=>s.hidden=s.id!=='v-'+tab);renderTabs();renderCurrent();
-  try{if(location.hash!=='#'+tab&&!location.hash.startsWith('#s-'))history.replaceState(null,'','#'+tab)}catch(e){}window.scrollTo(0,0)}
+function go(tab){if(!DATA)return;if(!visTabs().some(t=>t[0]===tab))tab='pokedex';const prevTab=UI.tab;UI.scroll=UI.scroll||{};if(prevTab!==tab)UI.scroll[prevTab]=window.scrollY;UI.tab=tab;document.querySelectorAll('section.view').forEach(s=>s.hidden=s.id!=='v-'+tab);renderTabs();renderCurrent();
+  try{if(location.hash!=='#'+tab&&!location.hash.startsWith('#s-'))history.replaceState(null,'','#'+tab)}catch(e){}window.scrollTo(0,prevTab===tab?0:(UI.scroll[tab]||0))}
 function renderCurrent(){if(!DATA)return;({pokedex:renderDex,allenatori:renderTrainers,lotte:renderBattles,mosse:renderMoves,abilita:renderAbilities,tipi:renderTypes,strumenti:renderItems})[UI.tab]();
   if(!$('#ov').hidden&&OV.render)OV.render();if(!$('#ov2').hidden&&OV2.render)OV2.render()}
 
@@ -818,11 +934,13 @@ function renderDex(){
   $('#qmark').hidden=!pv;$('#dex-hint').hidden=pv;
   if(pv){const can=canMark();$('#qm-n').disabled=!can;$('#qm-go').disabled=!can;$('#qm-note').hidden=can}
   $('#dex-q').placeholder=pv?'Cerca per nome o numero…':'Cerca per nome, numero o abilità…';
-  const nw=$('#dex-new').value,q=$('#dex-q').value.trim().toLowerCase(),ty=$('#dex-type').value,rk=pv?'':$('#dex-rank').value,so=$('#dex-sort').value,st=stSel.value;
+  const nw=$('#dex-new').value,q=$('#dex-q').value.trim().toLowerCase(),ty=$('#dex-type').value,ty2=$('#dex-type2').value,fv=!!UI.dexFav,rk=pv?'':$('#dex-rank').value,so=$('#dex-sort').value,st=stSel.value;
   let L=DATA.Pokedex.filter(p=>{
     const s=ds(p.Key),known=pv?s:2;
     if(st==='unseen'&&s!==0)return false;if(st==='seen'&&s<1)return false;if(st==='caught'&&s<2)return false;
     if(ty&&(known<1||!typesOf(p).includes(ty)))return false;
+    if(ty2&&(known<1||!typesOf(p).includes(ty2)))return false;
+    if(fv&&!(known>=1&&isFav(p.Key)))return false;
     if(rk&&p.RecommendedRank!==rk)return false;
     if(nw&&(nw==='new')!==!!p.New)return false;
     if(q){const num=String(p.Number).padStart(3,'0');
@@ -830,17 +948,23 @@ function renderDex(){
     return true});
   if(so==='name')L=[...L].sort((a,b)=>{const ka=pv&&ds(a.Key)===0,kb=pv&&ds(b.Key)===0;return (ka-kb)||a.Name.localeCompare(b.Name,'it')});
   if(so==='rank')L=[...L].sort((a,b)=>ri(a.RecommendedRank)-ri(b.RecommendedRank)||a.Number-b.Number);
+  if(so==='hp')L=[...L].sort((a,b)=>b.BaseHP-a.BaseHP||a.Number-b.Number);
+  if(so==='tot')L=[...L].sort((a,b)=>attrTot(b)-attrTot(a)||a.Number-b.Number);
+  if(so==='height')L=[...L].sort((a,b)=>((b.Height||{}).Meters||0)-((a.Height||{}).Meters||0)||a.Number-b.Number);
+  if(so==='weight')L=[...L].sort((a,b)=>((b.Weight||{}).Kilograms||0)-((a.Weight||{}).Kilograms||0)||a.Number-b.Number);
+  UI.dexList=L.filter(p=>!(pv&&ds(p.Key)===0)).map(p=>p.Key);dexChrome(pv);
   const all=DATA.Pokedex.map(p=>ds(p.Key)),nSeen=all.filter(s=>s>=1).length,nCaught=all.filter(s=>s===2).length;
   if(pv)$('#dex-lcd').textContent=`VISTI ${nSeen} · CATTURATI ${nCaught} · SU ${DATA.Pokedex.length} SCHEDE`;
   else{const nSpecies=new Set(DATA.Pokedex.map(p=>p.Number)).size;$('#dex-lcd').textContent=`${nSpecies} SPECIE · ${DATA.Pokedex.length} SCHEDE · ${L.length} MOSTRATE · GIOCATORI: ${nSeen} VISTI, ${nCaught} CATTURATI`}
   const num=p=>`#${String(p.Number).padStart(3,'0')}`;
-  $('#dex-grid').innerHTML=L.length?L.map(p=>{const s=ds(p.Key);
+  const gridHTML=L.length?L.map(p=>{const s=ds(p.Key);
     if(pv&&s===0)return `<button class="dexcard unseen" data-act="ask-seen" data-sp="${esc(p.Key)}" aria-label="Numero ${p.Number}: da scoprire">${silSprite(p)}
       <span class="info"><span class="num">${num(p)}</span><span class="nm">???</span><span class="tl"><span class="small muted">da scoprire</span></span></span></button>`;
-    return `<button class="dexcard" data-sp="${esc(p.Key)}">${sprite(p)}
+    return `<button class="dexcard" data-sp="${esc(p.Key)}" style="--tc:${TC[p.Type1]||'transparent'}">${isFav(p.Key)?'<span class="fav" aria-label="preferito">★</span>':''}${sprite(p)}
     <span class="info"><span class="num">${num(p)}${p.Legendary&&(!pv||s===2)?' ★':''}${pv?(s===2?' '+dexMark(2):''):' '+dexMark(s)}</span><span class="nm">${esc(p.Name)}</span>
     <span class="tl">${typesOf(p).map(chip).join('')}${pv?'':rankTag(p.RecommendedRank)}</span></span></button>`}).join('')
     :`<div class="empty" style="grid-column:1/-1"><b>${pv&&st?'Ancora niente qui':'Nessuna specie trovata'}</b>${pv&&st?'Il Pokédex si riempie man mano che incontrate e catturate Pokémon.':'Prova a togliere un filtro o a cercare un altro nome.'}</div>`;
+  if(gridHTML!==UI.dexHTML){UI.dexHTML=gridHTML;$('#dex-grid').innerHTML=gridHTML}
 }
 
 /* ---------- scheda della specie ---------- */
@@ -880,7 +1004,8 @@ function openSpecies(key){
   const sp=SP[key];if(!sp)return;
   if(isPlayerView()&&dexMap()(key)===0){toast('Non l\'avete ancora incontrato.');return}
   try{history.replaceState(null,'','#s-'+String(sp.Number).padStart(3,'0')+'-'+slug(sp.Name))}catch(e){}
-  openOv(()=>{
+  openOv(()=>{spDraw();spDecor(key)});
+  function spDraw(){
     const col=TC[sp.Type1]||'#777';
     const trainers=Object.values(S.trainers).sort((a,b)=>(a.name||'').localeCompare(b.name||''));
     const pv=isPlayerView(),st=dexMap()(key);
@@ -939,7 +1064,7 @@ function openSpecies(key){
       <div><div class="lbl">Mosse · rango a cui si imparano (tocca per i dettagli)</div><div>${movepoolHTML(sp)}</div></div>
       ${addPanel}
     </div>`;
-  });
+  }
 }
 
 /* ---------- modalità autonoma (GitHub) ---------- */
@@ -954,7 +1079,7 @@ function standaloneTexts(){const l=$('#lotte-lead');if(l)l.textContent='Uno scon
 /* ---------- aggiornamenti (solo versione GitHub): come nel Pokédex di Aethera ----------
    La versione nuova si scarica da sola in sottofondo; parte solo quando il giocatore tocca «Aggiorna»,
    così nessuno si ritrova la pagina ricaricata a metà lotta. I salvataggi non vengono toccati. */
-const APP_BUILD='13';
+const APP_BUILD='14';
 const UPD={reg:null,waiting:null,going:false,reloaded:false};
 function updReload(){if(UPD.reloaded)return;UPD.reloaded=true;location.reload()}
 function showUpdBar(w){UPD.waiting=w;const b=$('#updbar');if(b)b.hidden=false;document.body.classList.add('upd')}
@@ -1729,7 +1854,7 @@ document.addEventListener('change',e=>{
   if(t.dataset.wild){S.house.wildSkill[t.dataset.wild]=clamp(parseInt(t.value)||0,0,5);saveHouse();return}
   const T=S.trainers[UI.trainer];
   switch(t.id){
-    case 'dex-type':case 'dex-rank':case 'dex-sort':case 'dex-state':case 'dex-new':renderDex();break;
+    case 'dex-type':case 'dex-type2':case 'dex-rank':case 'dex-sort':case 'dex-state':case 'dex-new':renderDex();break;
     case 'mv-type':case 'mv-cat':case 'mv-new':UI.mvShow=80;renderMoves();break;
     case 'ab-new':renderAbilities();break;
     case 'it-new':renderItems();break;
@@ -1770,10 +1895,10 @@ function setTdef(t){
 document.addEventListener('input',e=>{
   const t=e.target;
   if(t.dataset&&t.dataset.tdef){setTdef(t);return}
-  if(t.id==='dex-q'){renderDex();return}
-  if(t.id==='mv-q'){UI.mvShow=80;renderMoves();return}
-  if(t.id==='ab-q'){renderAbilities();return}
-  if(t.id==='it-q'){renderItems();return}
+  if(t.id==='dex-q'){later(renderDex);return}
+  if(t.id==='mv-q'){UI.mvShow=80;later(renderMoves);return}
+  if(t.id==='ab-q'){later(renderAbilities);return}
+  if(t.id==='it-q'){later(renderItems);return}
   const T=S.trainers[UI.trainer];
   if(T&&['t-name','t-player','t-notes'].includes(t.id)){const k={'t-name':'name','t-player':'player','t-notes':'notes'}[t.id];T[k]=t.value;saveTrainer(T);return}
   if(OV.monId&&['m-nick','m-item','m-notes'].includes(t.id)){const [Tm,m]=findMon(OV.monId);if(!m)return;const k={'m-nick':'nick','m-item':'item','m-notes':'notes'}[t.id];m[k]=t.value;saveTrainer(Tm)}
@@ -1937,6 +2062,7 @@ function showLoadError(){
   try{await loadData()}catch(e){showLoadError();return}
   $('#loading').remove();
   $('#dex-type').innerHTML='<option value="">Tutti i tipi</option>'+TYPES.map(t=>`<option value="${t}">${T_IT[t]}</option>`).join('');
+  $('#dex-type2').innerHTML='<option value="">Secondo tipo: qualsiasi</option>'+TYPES.map(t=>`<option value="${t}">+ ${T_IT[t]}</option>`).join('');
   $('#mv-type').innerHTML=$('#dex-type').innerHTML+'<option value="Typeless">Senza tipo</option>';
   $('#dex-rank').innerHTML='<option value="">Tutti i ranghi</option>'+RANKS.map(r=>`<option>${r}</option>`).join('');
   fillSpeciesList();
@@ -1947,6 +2073,134 @@ function showLoadError(){
   await Promise.race([ready,new Promise(r=>setTimeout(r,2500))]);
   if(!guideSeen())openGuide(0);
 })();
+
+/* ======================= aggiornamento: impostazioni, preferiti, confronto ======================= */
+const PREF_KEY='aethera-prefs';
+const PREF=Object.assign({theme:'dark',text:'m',view:'grid',motion:'auto',favs:[]},(()=>{try{return JSON.parse(lsGet(PREF_KEY)||'{}')||{}}catch(e){return {}}})());
+if(!Array.isArray(PREF.favs))PREF.favs=[];
+const FAVS=new Set(PREF.favs);
+function savePrefs(){PREF.favs=[...FAVS];lsSet(PREF_KEY,JSON.stringify(PREF))}
+function applyPrefs(){const h=document.documentElement;let t=PREF.theme;if(t==='auto')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';
+  h.dataset.theme=t;h.dataset.text=PREF.text;if(PREF.motion==='off')h.dataset.motion='off';else delete h.dataset.motion;
+  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==='light'?'#a3182a':t==='oled'?'#000000':'#9e1424'}
+try{matchMedia('(prefers-color-scheme: light)').addEventListener('change',()=>{if(PREF.theme==='auto')applyPrefs()})}catch(e){}
+applyPrefs();
+const isFav=k=>FAVS.has(k);
+function toggleFav(k){if(FAVS.has(k))FAVS.delete(k);else FAVS.add(k);savePrefs();if(UI.tab==='pokedex')renderDex();if(!$('#ov').hidden&&OV.render)OV.render()}
+const attrTot=p=>ATTR.reduce((n,a)=>n+(p['Max'+a]||0),0);
+let _later=0;function later(fn){clearTimeout(_later);_later=setTimeout(fn,110)}
+
+/* ---------- barra del Pokédex ---------- */
+function dexChrome(pv){
+  const g=$('#dex-grid');g.dataset.view=PREF.view;
+  document.querySelectorAll('.viewseg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===PREF.view)));
+  if(UI.dexOpen==null)UI.dexOpen=window.innerWidth>760;
+  $('#dex-filters').hidden=!UI.dexOpen;$('#dex-fbtn').setAttribute('aria-expanded',String(UI.dexOpen));
+  const n=['dex-type','dex-type2','dex-state','dex-new'].filter(i=>$('#'+i).value).length+(!pv&&$('#dex-rank').value?1:0)+(UI.dexFav?1:0);
+  const b=$('#dex-fn');b.hidden=!n;b.textContent=n;
+  $('#dex-fav').setAttribute('aria-pressed',String(!!UI.dexFav));
+  $('.qclear').hidden=!$('#dex-q').value;
+}
+function dexReset(){['dex-type','dex-type2','dex-rank','dex-state','dex-new','dex-q'].forEach(i=>$('#'+i).value='');$('#dex-sort').value='num';UI.dexFav=false;renderDex()}
+function dexRandom(){const L=UI.dexList||[];if(!L.length){toast('Nessun Pokémon tra cui scegliere.');return}openSpecies(L[Math.floor(Math.random()*L.length)])}
+
+/* ---------- scheda: frecce, preferiti, debolezze ---------- */
+function spList(){const vm=visMap();let L=(UI.dexList||[]).filter(k=>vm(k)>=1);return L}
+function spStep(key,d){let L=spList();if(!L.includes(key)){const vm=visMap();L=DATA.Pokedex.filter(p=>vm(p.Key)>=1).map(p=>p.Key)}
+  const i=L.indexOf(key);if(i<0)return null;return L[i+d]||null}
+function matchupHTML(sp){
+  const ty=typesOf(sp),g={4:[],2:[],.5:[],.25:[],0:[]};
+  TYPES.forEach(a=>{const m=defMult(ty,a);if(m!==1&&g[m])g[m].push(a)});
+  const row=(k,l)=>g[k].length?`<div class="r"><span>${l}</span><span class="chips">${g[k].map(chip).join('')}</span></div>`:'';
+  const out=row(4,'<b>Molto debole</b> · +2 danni')+row(2,'<b>Debole</b> · +1 danno')+row(.5,'<b>Resiste</b> · −1 danno')+row(.25,'<b>Resiste molto</b> · −2 danni')+row(0,'<b>Immune</b> · nessun danno');
+  return `<div><div class="lbl">Debolezze e resistenze</div><div class="mu">${out||'<span class="small muted">Nessuna debolezza o resistenza particolare.</span>'}</div></div>`;
+}
+function spDecor(key){
+  const sh=$('#sheet'),hd=sh.querySelector('.sheethead'),body=sh.querySelector('.sheetbody');if(!hd||!body||$('#ov').hidden)return;
+  const sp=SP[key],vm=visMap(),pr=spStep(key,-1),nx=spStep(key,1),x=hd.querySelector('.x');
+  x.insertAdjacentHTML('beforebegin',`<button class="hb sp" data-act="sp-go" data-k="${esc(pr||'')}" ${pr?'':'disabled'} aria-label="Pokémon precedente" title="Precedente (←)">‹</button><button class="hb" data-act="sp-go" data-k="${esc(nx||'')}" ${nx?'':'disabled'} aria-label="Pokémon successivo" title="Successivo (→)">›</button>`);
+  const fav=isFav(key),cols=body.querySelector('.cols');
+  const act=`<div class="spact"><button class="btn sm ${fav?'':'ghost'}" data-act="fav" data-k="${esc(key)}" aria-pressed="${fav}">${fav?'★ Nei preferiti':'☆ Aggiungi ai preferiti'}</button>${vm(key)>=2?`<button class="btn ghost sm" data-act="cmp" data-k="${esc(key)}">Confronta</button>`:''}<button class="btn ghost sm" data-act="sp-link" data-k="${esc(key)}">Copia link</button></div>`;
+  if(cols){cols.insertAdjacentHTML('beforebegin',act);cols.insertAdjacentHTML('afterend',matchupHTML(sp))}
+}
+/* ---------- confronto ---------- */
+function openCompare(a,b){
+  UI.cmp=[a,b||null];
+  openOv(()=>{
+    const vm=visMap(),[ka,kb]=UI.cmp,A=SP[ka],B=kb&&vm(kb)>=2?SP[kb]:null,pv=isPlayerView();
+    const opts=DATA.Pokedex.filter(p=>vm(p.Key)>=2&&p.Key!==ka).map(p=>`<option value="${esc(p.Key)}" ${p.Key===kb?'selected':''}>#${String(p.Number).padStart(3,'0')} ${esc(p.Name)}</option>`).join('');
+    const col=p=>`<div class="c">${sprite(p,'')}<b>${esc(p.Name)}</b><span class="row" style="justify-content:center;gap:4px">${typesOf(p).map(chip).join('')}</span></div>`;
+    const cell=(va,vb,fmt=x=>x,hi=true)=>{const w=hi&&va!==vb&&va!=null&&vb!=null?(va>vb?0:1):-1;return [`<td class="${w===0?'win':''}">${va==null?'—':fmt(va)}</td>`,`<td class="${w===1?'win':''}">${vb==null?'—':fmt(vb)}</td>`]};
+    const rows=B?[['PS base',...cell(A.BaseHP,B.BaseHP)],...ATTR.map(t=>[ATTR_IT[t]+' (limite)',...cell(A['Max'+t],B['Max'+t],x=>x)]),['Attributi totali',...cell(attrTot(A),attrTot(B))],
+      ...(pv?[]:[['Rango',`<td>${rankTag(A.RecommendedRank)}</td>`,`<td>${rankTag(B.RecommendedRank)}</td>`]]),
+      ['Altezza',...cell((A.Height||{}).Meters,(B.Height||{}).Meters,x=>String(x).replace('.',',')+' m',false)],['Peso',...cell((A.Weight||{}).Kilograms,(B.Weight||{}).Kilograms,x=>String(x).replace('.',',')+' kg',false)],
+      ['Abilità',`<td>${[A.Ability1,A.Ability2,A.HiddenAbility].filter(Boolean).map(AN).map(esc).join('<br>')}</td>`,`<td>${[B.Ability1,B.Ability2,B.HiddenAbility].filter(Boolean).map(AN).map(esc).join('<br>')}</td>`]]:[];
+    $('#sheet2').innerHTML=head('Confronto',TC[A.Type1]||'#777')+`<div class="sheetbody">
+      <label class="small muted" style="display:grid;gap:4px">Confronta ${esc(A.Name)} con
+        <select id="cmp-b"><option value="">Scegli un Pokémon…</option>${opts}</select></label>
+      ${B?`<div class="cmp">${col(A)}${col(B)}</div><table class="cmpt">${rows.map(r=>`<tr>${r[1]}<td>${r[0]}</td>${r[2]}</tr>`).join('')}</table>
+        <p class="small muted" style="margin:0">In verde il valore più alto. Per gli attributi conta il limite massimo.</p>`
+        :`<p class="small muted" style="margin:0">${opts?'Scegli il secondo Pokémon dal menu.':'Non ci sono altri Pokémon da confrontare.'}</p>`}
+    </div>`;
+  },2);
+}
+/* ---------- impostazioni ---------- */
+function openPrefs(){
+  openOv(()=>{
+    const seg=(k,opts)=>`<div class="pseg" role="group">${opts.map(([v,l])=>`<button data-act="pref" data-k="${k}" data-v="${v}" aria-pressed="${String(PREF[k])===v}">${l}</button>`).join('')}</div>`;
+    const snd=EVO.sound?'on':'off';
+    $('#sheet2').innerHTML=head('Impostazioni','#9e1424')+`<div class="sheetbody"><div class="prefs">
+      <div class="prow"><span>Tema</span>${seg('theme',[['dark','Scuro'],['oled','Nero'],['light','Chiaro'],['auto','Come il dispositivo']])}</div>
+      <div class="prow"><span>Dimensione del testo</span>${seg('text',[['s','Piccolo'],['m','Normale'],['l','Grande']])}</div>
+      <div class="prow"><span>Vista del Pokédex</span>${seg('view',[['grid','Griglia'],['list','Lista'],['compact','Compatta']])}</div>
+      <div class="prow"><span>Animazioni</span>${seg('motion',[['auto','Attive'],['off','Ridotte']])}</div>
+      <div class="prow"><span>Suoni dell'evoluzione</span><div class="pseg" role="group"><button data-act="pref-sound" data-v="on" aria-pressed="${snd==='on'}">Attivi</button><button data-act="pref-sound" data-v="off" aria-pressed="${snd==='off'}">Spenti</button></div></div>
+      <div class="prow"><span>Preferiti: ${FAVS.size}</span><div class="row"><button class="btn ghost sm" data-act="favs-clear" ${FAVS.size?'':'disabled'}>Svuota i preferiti</button><button class="btn ghost sm" data-act="dex-reset">Azzera i filtri del Pokédex</button></div></div>
+      <div class="prow"><span>App${typeof APP_BUILD!=='undefined'&&APP_BUILD!=='dev'?' · versione '+esc(APP_BUILD):''}</span><div class="row">
+        ${typeof STANDALONE!=='undefined'&&STANDALONE?'<button class="btn ghost sm" data-act="pref-upd">Controlla aggiornamenti</button>':''}
+        ${isPlayerView()?'':'<button class="btn ghost sm" data-act="pref-house">Regole della casa e salvataggi</button>'}
+        <button class="btn ghost sm" data-act="pref-reset">Ripristina le impostazioni</button></div></div>
+      <p class="small muted" style="margin:0">Queste impostazioni e i preferiti restano solo su questo dispositivo. Scorciatoie da tastiera: «/» cerca, ← → cambia Pokémon nella scheda, Esc chiude.</p>
+    </div></div>`;
+  },2);
+}
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-act]');if(!el)return;const a=el.dataset.act,k=el.dataset.k;
+  switch(a){
+    case 'prefs':openPrefs();break;
+    case 'pref':PREF[k]=el.dataset.v;savePrefs();applyPrefs();if(k==='view'&&UI.tab==='pokedex')renderDex();if(OV2.render)OV2.render();break;
+    case 'pref-sound':EVO.sound=el.dataset.v==='on';lsSet('aethera-evo-sound',EVO.sound?'1':'0');if(OV2.render)OV2.render();break;
+    case 'pref-reset':Object.assign(PREF,{theme:'dark',text:'m',view:'grid',motion:'auto'});savePrefs();applyPrefs();if(UI.tab==='pokedex')renderDex();if(OV2.render)OV2.render();toast('Impostazioni ripristinate.');break;
+    case 'pref-upd':checkUpdate(true);break;
+    case 'pref-house':closeOv(2);go('allenatori');setTimeout(()=>{const h=[...document.querySelectorAll('#v-allenatori h3')].find(x=>/Regole della casa/.test(x.textContent));if(h)h.scrollIntoView({block:'start'})},60);break;
+    case 'favs-clear':FAVS.clear();savePrefs();if(UI.tab==='pokedex')renderDex();if(OV2.render)OV2.render();break;
+    case 'dex-filters':UI.dexOpen=!UI.dexOpen;dexChrome(isPlayerView());break;
+    case 'dex-view':PREF.view=el.dataset.v;savePrefs();renderDex();break;
+    case 'dex-fav':UI.dexFav=!UI.dexFav;renderDex();break;
+    case 'dex-clear':$('#dex-q').value='';renderDex();$('#dex-q').focus();break;
+    case 'dex-reset':dexReset();if(!$('#ov2').hidden&&OV2.render)OV2.render();toast('Filtri azzerati.');break;
+    case 'dex-random':dexRandom();break;
+    case 'fav':toggleFav(k);break;
+    case 'sp-go':if(k){openSpecies(k);$('#ov').scrollTop=0}break;
+    case 'cmp':openCompare(k);break;
+    case 'sp-link':{const sp=SP[k];const u=location.href.split('#')[0]+'#s-'+String(sp.Number).padStart(3,'0')+'-'+slug(sp.Name);
+      (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Link copiato.')).catch(()=>toast('Non riesco a copiare il link da qui.'));break}
+    case 'totop':window.scrollTo({top:0,behavior:document.documentElement.dataset.motion==='off'?'auto':'smooth'});break;
+  }
+});
+document.addEventListener('change',e=>{if(e.target.id==='cmp-b'&&UI.cmp){UI.cmp[1]=e.target.value||null;if(OV2.render)OV2.render()}});
+/* tastiera: «/» cerca, frecce nella scheda */
+document.addEventListener('keydown',e=>{
+  const tg=e.target,typing=tg&&(/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)||tg.isContentEditable);
+  if(e.key==='/'&&!typing&&!e.ctrlKey&&!e.metaKey&&$('#ov').hidden&&$('#ov2').hidden){const q={pokedex:'#dex-q',mosse:'#mv-q',abilita:'#ab-q',strumenti:'#it-q'}[UI.tab];if(q&&$(q)){e.preventDefault();$(q).focus();$(q).select()}return}
+  if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&!typing&&!$('#ov').hidden&&$('#ov2').hidden){const b=document.querySelectorAll('#sheet .sheethead [data-act="sp-go"]')[e.key==='ArrowLeft'?0:1];if(b&&!b.disabled){e.preventDefault();b.click()}}
+});
+/* dito: scorri di lato nella scheda per cambiare Pokémon */
+(()=>{let x0=0,y0=0,t0=0,ok=false;const ov=document.getElementById('ov');
+  ov.addEventListener('touchstart',e=>{ok=e.touches.length===1&&!e.target.closest('input,select,textarea,.ttab,.mvlist');const t=e.touches[0];x0=t.clientX;y0=t.clientY;t0=Date.now()},{passive:true});
+  ov.addEventListener('touchend',e=>{if(!ok)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;if(Math.abs(dx)>80&&Math.abs(dy)<45&&Date.now()-t0<600){const b=document.querySelectorAll('#sheet .sheethead [data-act="sp-go"]')[dx>0?0:1];if(b&&!b.disabled)b.click()}},{passive:true})})();
+/* pulsante «torna su» */
+(()=>{let tick=false;const b=document.getElementById('totop');window.addEventListener('scroll',()=>{if(tick)return;tick=true;requestAnimationFrame(()=>{b.hidden=window.scrollY<900;tick=false})},{passive:true})})();
 </script>
 
 </body>

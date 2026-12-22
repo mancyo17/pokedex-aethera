@@ -518,6 +518,16 @@ button,select,input,[data-sp],[data-move]{touch-action:manipulation;-webkit-tap-
 #totop[hidden]{display:none}
 @media (max-width:600px){.mvfilters select{flex:1 1 40%}}
 @media (min-width:761px){#totop{bottom:20px}}
+
+/* squadra: debolezze e passaggi rapidi */
+.chip.xs{font-size:10px;padding:0 6px;line-height:15px}
+.mon .wk{gap:3px;flex-wrap:wrap}
+.teamtbl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.teamtbl .t{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:4px 8px;font-size:12px;background:rgba(var(--fg),.02)}
+.teamtbl .t .w{margin-left:auto;font-family:var(--f-mono);font-weight:700;color:var(--danger)} .teamtbl .t .r{font-family:var(--f-mono);font-weight:700;color:var(--ok)}
+.teamtbl .t.bad{border-color:var(--danger);background:rgba(255,93,93,.10)} .teamtbl .t .z{opacity:.35}
+.okbox{border:1px solid var(--ok);background:rgba(63,217,138,.10);border-radius:12px;padding:10px 12px;display:grid;gap:8px;font-size:13px}
+.inteam{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12.5px}
 </style>
 <script>try{var __p=JSON.parse(localStorage.getItem('aethera-prefs')||'{}'),__t=__p.theme||'dark';if(__t==='auto')__t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';var __h=document.documentElement;__h.dataset.theme=__t;if(__p.text)__h.dataset.text=__p.text;if(__p.motion==='off')__h.dataset.motion='off'}catch(e){}</script>
 
@@ -1079,7 +1089,7 @@ function standaloneTexts(){const l=$('#lotte-lead');if(l)l.textContent='Uno scon
 /* ---------- aggiornamenti (solo versione GitHub): come nel Pokédex di Aethera ----------
    La versione nuova si scarica da sola in sottofondo; parte solo quando il giocatore tocca «Aggiorna»,
    così nessuno si ritrova la pagina ricaricata a metà lotta. I salvataggi non vengono toccati. */
-const APP_BUILD='14';
+const APP_BUILD='15';
 const UPD={reg:null,waiting:null,going:false,reloaded:false};
 function updReload(){if(UPD.reloaded)return;UPD.reloaded=true;location.reload()}
 function showUpdBar(w){UPD.waiting=w;const b=$('#updbar');if(b)b.hidden=false;document.body.classList.add('upd')}
@@ -1228,6 +1238,7 @@ function renderTrainers(){
     ${trainerSheetHTML(T)}
     <div class="sec"><h3>Squadra</h3><span class="counter">${team.length}/6</span></div>
     <div class="slots">${team.map(m=>monCard(m,T)).join('')}${team.length<6?`<button class="slot-empty" data-act="pick-species" data-box="0">+ Aggiungi Pokémon</button>`:''}</div>
+    ${teamMatchHTML(team)}
     <div class="sec"><h3>Box</h3><span class="counter">${box.length}</span></div>
     <div class="slots">${box.map(m=>monCard(m,T)).join('')}<button class="slot-empty" data-act="pick-species" data-box="1">+ Aggiungi al Box</button></div>
     <div class="sec"><h3>Note</h3></div>
@@ -1238,6 +1249,7 @@ function monCard(m,T){
   return `<button class="mon" data-mon="${m.id}" style="--c:${TC[sp.Type1]}">${sprite(sp,'sm')}<span class="info">
     <span class="row" style="gap:6px"><span class="nm">${esc(m.nick||sp.Name)}</span>${m.nick?`<span class="small muted">${esc(sp.Name)}</span>`:''}${rankTag(m.rank)}${ov?'<span class="small" style="color:var(--danger)" title="Rango più alto del suo allenatore">oltre il rango</span>':''}</span>
     <span class="row" style="gap:4px">${typesOf(sp).map(chip).join('')}${m.status.length?`<span class="small" style="color:var(--danger)">${esc(m.status.join(', '))}</span>`:''}</span>
+    ${weakRow(sp)}
     <span class="row small mono" style="gap:6px"><span style="width:68px;white-space:nowrap">PS ${m.hp}/${hm}</span><span class="bar grow"><i style="width:${hm?clamp(m.hp/hm*100,0,100):0}%"></i></span></span>
     <span class="row small mono" style="gap:6px"><span style="width:68px;white-space:nowrap">Vol ${m.will}/${wm}</span><span class="bar will grow"><i style="width:${wm?clamp(m.will/wm*100,0,100):0}%"></i></span></span>
   </span></button>`;
@@ -1411,15 +1423,19 @@ function openLearn(id){openOv(()=>{
   const L=sp.Moves.filter(x=>ri(x.Learned)<=ri(m.rank));const full=m.moves.length>=movesMax(m);
   const own=new Set(sp.Moves.map(x=>x.Name)),q=(OV2.q||'').trim().toLowerCase();
   const pick=(n,sub)=>{const mv=DATA.Moves[n]||{};const has=m.moves.includes(n);return `<button class="pick" data-act="learn-pick" data-n="${esc(n)}" ${has?'disabled':''}><i style="width:8px;height:18px;border-radius:3px;background:${TC[mv.Type]||'#888'};flex:none"></i><span class="grow">${esc(MN(n))}<br><span class="small muted">${sub?esc(sub)+' · ':''}${esc(CATL(mv))}${mv.Power?' · P'+esc(PWR(mv.Power)):''}</span></span></button>`};
-  const O=q?Object.entries(DATA.Moves).filter(([n,mv])=>!own.has(n)&&!mv.Kind&&(n.toLowerCase().includes(q)||(mv.NameIT||'').toLowerCase().includes(q))).sort((a,b)=>MN(a[0]).localeCompare(MN(b[0]),'it')):[];
+  const sug=Object.entries(DATA.Moves).filter(([n,mv])=>!own.has(n)&&!mv.Kind&&typesOf(sp).includes(mv.Type)&&fits(sp,mv)).sort((a,b)=>MN(a[0]).localeCompare(MN(b[0]),'it'));
+  const O=q?Object.entries(DATA.Moves).filter(([n,mv])=>!own.has(n)&&!mv.Kind&&(OV2.all||fits(sp,mv))&&(n.toLowerCase().includes(q)||(mv.NameIT||'').toLowerCase().includes(q))).sort((a,b)=>MN(a[0]).localeCompare(MN(b[0]),'it')):[];
   $('#sheet2').innerHTML=head('Impara una mossa',TC[sp.Type1])+`<div class="sheetbody">
     <p class="small muted" style="margin:0">Mosse di ${esc(sp.Name)} fino al rango ${m.rank}.${full?` Ha già il numero massimo di mosse (Intuito + 3): per impararne una nuova ne dimentica una e spende punti allenamento: <b>${TP_MOVE[stageOf(sp)][0]}</b> per una mossa del rango ${m.rank}, <b>${TP_MOVE[stageOf(sp)][1]}</b> per una di un rango precedente, <b>${TP_TM}</b> con una MT. Toglili dal contatore dei punti.`:' Ha ancora posto: salendo di rango le mosse nuove si imparano gratis.'}</p>
     <div class="picker">${L.map(x=>pick(x.Name,x.Learned)).join('')}</div>
     <h4 style="margin:14px 0 4px">Altra mossa (MT o insegnante)</h4>
-    <p class="small muted" style="margin:0 0 6px">Solo se il GM è d'accordo. Cerca per nome, in italiano o in inglese.</p>
+    <p class="small muted" style="margin:0 0 6px">Solo se il GM è d'accordo. La ricerca mostra le mosse adatte ai tipi e al corpo di ${esc(sp.Name)}; cerca per nome, in italiano o in inglese.</p>
     <input id="learn-q" placeholder="Cerca mossa…" value="${esc(OV2.q||'')}" aria-label="Cerca un'altra mossa" autocomplete="off">
-    ${q?(O.length?`<div class="picker" style="margin-top:6px">${O.slice(0,40).map(([n])=>pick(n,'')).join('')}</div>${O.length>40?`<p class="small muted">e altre ${O.length-40}: scrivi qualche lettera in più.</p>`:''}`:'<p class="small muted">Nessuna mossa trovata.</p>'):''}
+    <label class="small muted row" style="gap:6px;margin-top:6px"><input type="checkbox" id="learn-all" ${OV2.all?'checked':''}> mostra anche le mosse non adatte (decide il GM)</label>
+    ${!q&&sug.length?`<details style="margin-top:8px"><summary>Mosse dei suoi tipi che potrebbe imparare (${sug.length})</summary><div class="picker" style="margin-top:6px">${sug.slice(0,60).map(([n])=>pick(n,'')).join('')}</div></details>`:''}
+    ${q?(O.length?`<div class="picker" style="margin-top:6px">${O.slice(0,40).map(([n,mv])=>pick(n,fits(sp,mv)?'':'non adatta')).join('')}</div>${O.length>40?`<p class="small muted">e altre ${O.length-40}: scrivi qualche lettera in più.</p>`:''}`:'<p class="small muted">Nessuna mossa trovata.</p>'):''}
   </div>`;
+  const la=$('#learn-all');if(la)la.onchange=()=>{OV2.all=la.checked;OV2.render()};
   const i=$('#learn-q');i.oninput=()=>{OV2.q=i.value;const pos=i.selectionStart;OV2.render();const j=$('#learn-q');j.focus();j.setSelectionRange(pos,pos)};
 },2)}
 /* ---------- allenamento ed evoluzione (manuale di Pokérole 3.0, capitolo «Training Pokémon») ---------- */
@@ -1752,7 +1768,7 @@ document.addEventListener('click',e=>{
     case 'tref-go':{const h=document.getElementById('tref-'+el.dataset.sec);if(h)h.scrollIntoView({block:'start',behavior:'smooth'});break}
     case 'check-update':checkUpdate(true);break;
     case 'ab-en':UI.abEn=el.checked;OV.render&&OV.render();break;
-    case 'add-mon':{const id=$('#add-to').value;if(addMon(id,el.dataset.sp)){UI.trainer=id}break}
+    case 'add-mon':{const id=$('#add-to').value;const nm=addMon(id,el.dataset.sp);if(nm){UI.trainer=id;UI.justAdded={mon:nm.id,trainer:id,sp:el.dataset.sp};if(OV.render)OV.render()}break}
     case 'new-trainer':{const t={id:uid(),name:'Nuovo allenatore',player:'',money:3000,notes:'',mons:[],created:Date.now()};saveTrainer(t);UI.trainer=t.id;renderTrainers();setTimeout(()=>{const i=$('#t-name');i&&(i.focus(),i.select())},0);break}
     case 'back':UI.trainer=null;renderTrainers();break;
     case 't-hp':case 't-will':{if(!T)break;ensureT(T);const k=act==='t-hp'?'hp':'will',mx=act==='t-hp'?tHpMax(T):tWillMax(T);T[k]=el.dataset.d==='full'?mx:clamp(T[k]+ +el.dataset.d,0,mx);saveTrainer(T);renderTrainers();break}
@@ -2193,14 +2209,65 @@ document.addEventListener('change',e=>{if(e.target.id==='cmp-b'&&UI.cmp){UI.cmp[
 document.addEventListener('keydown',e=>{
   const tg=e.target,typing=tg&&(/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)||tg.isContentEditable);
   if(e.key==='/'&&!typing&&!e.ctrlKey&&!e.metaKey&&$('#ov').hidden&&$('#ov2').hidden){const q={pokedex:'#dex-q',mosse:'#mv-q',abilita:'#ab-q',strumenti:'#it-q'}[UI.tab];if(q&&$(q)){e.preventDefault();$(q).focus();$(q).select()}return}
-  if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&!typing&&!$('#ov').hidden&&$('#ov2').hidden){const b=document.querySelectorAll('#sheet .sheethead [data-act="sp-go"]')[e.key==='ArrowLeft'?0:1];if(b&&!b.disabled){e.preventDefault();b.click()}}
+  if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&!typing&&!$('#ov').hidden&&$('#ov2').hidden){const b=document.querySelectorAll('#sheet .sheethead .hb')[e.key==='ArrowLeft'?0:1];if(b&&!b.disabled){e.preventDefault();b.click()}}
 });
 /* dito: scorri di lato nella scheda per cambiare Pokémon */
 (()=>{let x0=0,y0=0,t0=0,ok=false;const ov=document.getElementById('ov');
   ov.addEventListener('touchstart',e=>{ok=e.touches.length===1&&!e.target.closest('input,select,textarea,.ttab,.mvlist');const t=e.touches[0];x0=t.clientX;y0=t.clientY;t0=Date.now()},{passive:true});
-  ov.addEventListener('touchend',e=>{if(!ok)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;if(Math.abs(dx)>80&&Math.abs(dy)<45&&Date.now()-t0<600){const b=document.querySelectorAll('#sheet .sheethead [data-act="sp-go"]')[dx>0?0:1];if(b&&!b.disabled)b.click()}},{passive:true})})();
+  ov.addEventListener('touchend',e=>{if(!ok)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;if(Math.abs(dx)>80&&Math.abs(dy)<45&&Date.now()-t0<600){const b=document.querySelectorAll('#sheet .sheethead .hb')[dx>0?0:1];if(b&&!b.disabled)b.click()}},{passive:true})})();
 /* pulsante «torna su» */
 (()=>{let tick=false;const b=document.getElementById('totop');window.addEventListener('scroll',()=>{if(tick)return;tick=true;requestAnimationFrame(()=>{b.hidden=window.scrollY<900;tick=false})},{passive:true})})();
+
+/* ======================= squadra: debolezze, passaggi rapidi, mosse adatte ======================= */
+const BODY_T=new Set(['Normal','Dark','Flying','Fighting','Steel','Bug','Ground']);
+function bodyOk(sp,mv){const r=mv.Need;if(!r)return true;const b=sp.Body||'',ts=typesOf(sp);return r.some(x=>x.startsWith('t:')?ts.includes(x.slice(2)):b.includes(x))}
+function fits(sp,mv){if(!bodyOk(sp,mv))return false;const al=sp.Al||[];return mv.Type==='Typeless'||mv.Type==='Varies'||al.includes(mv.Type)||(!!mv.Orig&&al.includes(mv.Orig))||!!mv.Any||(!!mv.Need&&BODY_T.has(mv.Type))}
+const xchip=t=>`<span class="chip xs" style="background:${TC[t]||'#888'}">${esc(T_IT[t]||t)}</span>`;
+function weakRow(sp){const ty=typesOf(sp),w=TYPES.filter(a=>defMult(ty,a)>1);return w.length?`<span class="row wk"><span class="small muted">Debole a</span>${w.map(a=>xchip(a)+(defMult(ty,a)>2?'<b class="small" style="color:var(--danger)">×4</b>':'')).join('')}</span>`:''}
+function teamMatchHTML(team){
+  const L=team.map(m=>SP[m.species]).filter(Boolean);if(L.length<2)return '';
+  const rows=TYPES.map(a=>{let w=0,r=0;L.forEach(sp=>{const m=defMult(typesOf(sp),a);if(m>1)w++;else if(m<1)r++});return {a,w,r}}).sort((x,y)=>(y.w-y.r)-(x.w-x.r)||y.w-x.w);
+  const bad=rows.filter(x=>x.w>=2&&x.w>x.r).map(x=>T_IT[x.a]);
+  return `<details class="panel" style="box-shadow:none;margin-top:10px" open><summary><b>Debolezze e resistenze della squadra</b></summary>
+    <p class="small muted" style="margin:6px 0">${bad.length?`Punto debole: <b style="color:var(--danger)">${bad.join(', ')}</b>. Più Pokémon ne soffrono di quanti lo reggano.`:'Nessun tipo mette in difficoltà più Pokémon di quanti lo reggano.'} Per ogni tipo che attacca: quanti Pokémon ne sono <span style="color:var(--danger)">deboli</span> e quanti gli <span style="color:var(--ok)">resistono</span>.</p>
+    <div class="teamtbl">${rows.map(x=>`<div class="t ${x.w>=2&&x.w>x.r?'bad':''}">${xchip(x.a)}<span class="w ${x.w?'':'z'}" title="deboli">${x.w}▼</span><span class="r ${x.r?'':'z'}" title="resistono">${x.r}▲</span></div>`).join('')}</div></details>`;
+}
+/* che cosa c'è nella scheda aperta: serve per tornare indietro */
+const os2=openSpecies,om2=openMon,co2=closeOv;
+openSpecies=function(key){
+  const was=UI.ovKind||'';if($('#ov').hidden)UI.backMon=null;else if(was.startsWith('mon:'))UI.backMon=was.slice(4);
+  if(UI.justAdded&&UI.justAdded.sp!==key)UI.justAdded=null;
+  UI.ovKind='sp:'+key;os2(key);if($('#ov').hidden)UI.ovKind=''};
+openMon=function(id){UI.ovKind='mon:'+id;om2(id);const r=OV.render;if(!r){UI.ovKind='';return}OV.render=()=>{r();monDecor(id)};monDecor(id)};
+closeOv=function(which=1){co2(which);if(which===1){UI.ovKind='';UI.backMon=null;UI.justAdded=null}};
+function teamOrder(T){return [...T.mons.filter(m=>!m.box),...T.mons.filter(m=>m.box)].map(m=>m.id)}
+function monDecor(id){
+  if($('#ov').hidden)return;const [T,m]=findMon(id);if(!m)return;const sh=$('#sheet'),hd=sh.querySelector('.sheethead'),body=sh.querySelector('.sheetbody');if(!hd||!body)return;
+  const L=teamOrder(T),i=L.indexOf(id),pr=L[i-1],nx=L[i+1],x=hd.querySelector('.x');
+  if(L.length>1)x.insertAdjacentHTML('beforebegin',`<button class="hb sp" data-act="mon-go" data-k="${pr||''}" ${pr?'':'disabled'} aria-label="Pokémon precedente della squadra" title="Precedente (←)">‹</button><button class="hb" data-act="mon-go" data-k="${nx||''}" ${nx?'':'disabled'} aria-label="Pokémon successivo della squadra" title="Successivo (→)">›</button>`);
+  const tr=body.querySelector('.trackers');if(tr)tr.insertAdjacentHTML('beforebegin',matchupHTML(SP[m.species]));
+}
+/* nella scheda della specie: chi ce l'ha già, e dove andare dopo averlo aggiunto */
+const _spDecor=spDecor;
+spDecor=function(key){
+  _spDecor(key);const body=$('#sheet .sheetbody');if(!body||$('#ov').hidden)return;const act=body.querySelector('.spact');if(!act)return;
+  const sp=SP[key];let html='';
+  if(UI.backMon){const [T,m]=findMon(UI.backMon);if(m)act.insertAdjacentHTML('afterbegin',`<button class="btn sm" data-act="goto-mon" data-k="${m.id}">← Torna a ${esc(m.nick||SP[m.species].Name)}</button>`)}
+  const ja=UI.justAdded;
+  if(ja&&ja.sp===key){const [T,m]=findMon(ja.mon);if(m)html+=`<div class="okbox"><span>✓ <b>${esc(sp.Name)}</b> ${m.box?'è nel Box':'è nella squadra'} di <b>${esc(T.name||'allenatore')}</b>.</span><span class="row"><button class="btn sm" data-act="goto-mon" data-k="${m.id}">Apri la sua scheda</button><button class="btn ghost sm" data-act="goto-team" data-k="${T.id}">Vai alla squadra</button><button class="btn ghost sm" data-act="stay-dex">Continua nel Pokédex</button></span></div>`}
+  const own=[];Object.values(S.trainers).forEach(T=>T.mons.forEach(m=>{if(m.species===key&&!(ja&&ja.mon===m.id))own.push([T,m])}));
+  if(own.length)html+=`<div class="inteam"><span class="small muted">Già con:</span>${own.slice(0,8).map(([T,m])=>`<button class="btn ghost sm" data-act="goto-mon" data-k="${m.id}">${esc(m.nick||sp.Name)} · ${esc(T.name||'allenatore')}</button>`).join('')}</div>`;
+  if(html)act.insertAdjacentHTML('afterend',html);
+};
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-act]');if(!el)return;const k=el.dataset.k;
+  switch(el.dataset.act){
+    case 'mon-go':if(k){openMon(k);$('#ov').scrollTop=0}break;
+    case 'goto-mon':{const [T,m]=findMon(k);if(!m)break;UI.trainer=T.id;UI.justAdded=null;UI.backMon=null;if(UI.tab!=='allenatori')go('allenatori');else renderTrainers();openMon(k);$('#ov').scrollTop=0;break}
+    case 'goto-team':closeOv(1);UI.trainer=k;go('allenatori');window.scrollTo(0,0);break;
+    case 'stay-dex':closeOv(1);break;
+  }
+});
 </script>
 
 </body>

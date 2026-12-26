@@ -98,6 +98,7 @@ input[type=number]{width:76px}
 .rank[data-r="Expert"]{color:var(--rk-exp);border-color:rgba(255,157,176,.45)}
 .rank[data-r="Advanced"]{color:var(--rk-adv);border-color:rgba(156,198,255,.45)}
 .kw{margin:6px 0 0;font-size:.86em}.kw summary{cursor:pointer;color:var(--info);font-weight:600;padding:2px 0}.kw dl{margin:6px 0 0;padding:8px 10px;border:1px solid var(--line2);border-radius:10px}.kw dt{font-weight:700;margin-top:6px}.kw dt:first-child{margin-top:0}.kw dd{margin:1px 0 0;color:var(--muted)}.kwnote{margin:6px 0 0;font-size:.88em;padding:8px 10px;border-left:3px solid var(--gold);background:rgba(255,255,255,.04);border-radius:0 8px 8px 0}
+.pnghead{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:18px 0 8px}.pnghead:first-child{margin-top:4px}.dexcard.pick{outline:2px solid var(--gold);outline-offset:-2px}.dexcard .index{color:var(--gold);font-weight:700}
 .badge-new{font-size:10.5px;font-weight:700;color:var(--warn);border:1px solid rgba(255,166,43,.5);border-radius:6px;padding:0 6px}
 .empty{border:1px dashed var(--line2);border-radius:var(--r);padding:26px;text-align:center;color:var(--muted)}
 .empty b{display:block;color:var(--text);font-family:var(--f-display);font-size:17px;margin-bottom:4px}
@@ -648,6 +649,18 @@ button,select,input,[data-sp],[data-move]{touch-action:manipulation;-webkit-tap-
     </div>
     <div class="list" id="it-list"></div>
   </section>
+  <section class="view" id="v-png" hidden>
+    <h2>Pokémon degli allenatori</h2>
+    <p class="lead">Pagina del GM: i giocatori non la vedono. Qui ci sono i Pokémon ufficiali dei 30 allenatori pronti, con tutta la loro linea evolutiva e la scheda completa come nel Pokédex. Il bordo dorato segna lo stadio che l'allenatore schiera al suo rango.</p>
+    <div class="panel row" style="margin-bottom:12px">
+      <input id="png-q" class="grow" style="flex-basis:100%" placeholder="Cerca Pokémon, tipo, abilità o allenatore…" aria-label="Cerca tra i Pokémon degli allenatori">
+      <select id="png-tr" aria-label="Allenatore"><option value="">Tutti gli allenatori</option></select>
+      <select id="png-type" aria-label="Tipo"></select>
+      <select id="png-show" aria-label="Stadi mostrati"><option value="">Tutta la linea evolutiva</option><option value="pick">Solo quelli schierati</option><option value="out">Solo fuori dal Pokédex</option></select>
+    </div>
+    <p class="small muted" id="png-count" style="margin:0 0 6px"></p>
+    <div id="png-list"></div>
+  </section>
 </main>
 
 <nav class="bottomnav" id="bottomnav" aria-label="Sezioni"></nav>
@@ -750,7 +763,7 @@ const CHART={Normal:{s:[],w:['Rock', 'Steel'],i:['Ghost']},
  Light:{s:['Ice', 'Ghost', 'Dark'],w:['Grass', 'Rock', 'Steel', 'Light', 'Cosmic'],i:[]},
  Cosmic:{s:['Psychic', 'Dragon', 'Fairy', 'Light'],w:['Ice', 'Dark', 'Steel', 'Cosmic'],i:[]}};
 const HOUSE_DEFAULT={v:3,willBonus:3,movesBonus:3,defOpt:2,skillCap:{Starter:1,Rookie:2,Standard:3,Advanced:4,Expert:5,Ace:5,Master:5},wildSkill:{Starter:1,Rookie:1,Standard:2,Advanced:2,Expert:3,Ace:4,Master:5},stab:1};
-const TABS=[['pokedex','Pokédex','◉'],['allenatori','Allenatori','♟'],['lotte','Lotte','⚔'],['mosse','Mosse','✦'],['abilita','Abilità','✧'],['tipi','Tipi','◆'],['strumenti','Strumenti','◇']];
+const TABS=[['pokedex','Pokédex','◉'],['allenatori','Allenatori','♟'],['lotte','Lotte','⚔'],['mosse','Mosse','✦'],['abilita','Abilità','✧'],['tipi','Tipi','◆'],['strumenti','Strumenti','◇'],['png','PNG','♜']];
 
 /* ======================= stato ======================= */
 let DATA=null, SP={}, BYNAME={}, LEARNERS={}, HOLDERS={};
@@ -919,12 +932,14 @@ async function loadData(){
     p.Moves.forEach(m=>{(LEARNERS[m.Name]=LEARNERS[m.Name]||[]).push(p.Key)});
     [p.Ability1,p.Ability2,p.HiddenAbility].filter(Boolean).forEach(a=>{(HOLDERS[a]=HOLDERS[a]||new Set()).add(p.Key)});
   });
+  // Pokémon ufficiali degli allenatori PNG: fuori dal Pokédex della regione, li vede solo il GM
+  try{const g=await fetch('gmdex.json');if(g.ok){DATA.Gm=await g.json();DATA.Gm.Species.forEach(p=>{if(!SP[p.Key]){SP[p.Key]=p;BYNAME[p.Name]=p.Key}})}}catch(e){}
 }
 const spByName=n=>SP[BYNAME[n]]||null;
 function stab(sp,mv){return mv&&typesOf(sp).includes(mv.Type)}
 
 /* ======================= navigazione ======================= */
-const visTabs=()=>TABS.filter(t=>t[0]!=='lotte'||!isPlayerView());
+const visTabs=()=>TABS.filter(t=>(t[0]!=='lotte'&&t[0]!=='png')||!isPlayerView());
 function renderTabs(){
   const T=visTabs();
   $('#tabs').innerHTML=T.map(([k,l])=>`<button data-tab="${k}" ${UI.tab===k?'aria-current="page"':''}>${l}</button>`).join('');
@@ -932,7 +947,7 @@ function renderTabs(){
 }
 function go(tab){if(!DATA)return;if(!visTabs().some(t=>t[0]===tab))tab='pokedex';const prevTab=UI.tab;UI.scroll=UI.scroll||{};if(prevTab!==tab)UI.scroll[prevTab]=window.scrollY;UI.tab=tab;document.querySelectorAll('section.view').forEach(s=>s.hidden=s.id!=='v-'+tab);renderTabs();renderCurrent();
   try{if(location.hash!=='#'+tab&&!location.hash.startsWith('#s-'))history.replaceState(null,'','#'+tab)}catch(e){}window.scrollTo(0,prevTab===tab?0:(UI.scroll[tab]||0))}
-function renderCurrent(){if(!DATA)return;({pokedex:renderDex,allenatori:renderTrainers,lotte:renderBattles,mosse:renderMoves,abilita:renderAbilities,tipi:renderTypes,strumenti:renderItems})[UI.tab]();
+function renderCurrent(){if(!DATA)return;({pokedex:renderDex,allenatori:renderTrainers,lotte:renderBattles,mosse:renderMoves,abilita:renderAbilities,tipi:renderTypes,strumenti:renderItems,png:renderPng})[UI.tab]();
   if(!$('#ov').hidden&&OV.render)OV.render();if(!$('#ov2').hidden&&OV2.render)OV2.render()}
 
 /* ======================= Pokédex ======================= */
@@ -1045,7 +1060,7 @@ function openSpecies(key){
         </div>${addPanel}
       </div>`;return}
     const inTeam=teamSpecies().has(key);
-    const gmCtl=pv?'':`<div class="panel" style="box-shadow:none;background:var(--panel2)"><div class="row">
+    const gmCtl=pv?'':sp.Gm?`<div class="panel" style="box-shadow:none;background:var(--panel2)"><span class="small muted">Pokémon di un allenatore PNG: non fa parte del Pokédex della regione e i giocatori non lo vedono.</span></div>`:`<div class="panel" style="box-shadow:none;background:var(--panel2)"><div class="row">
         <span class="small muted">Pokédex dei giocatori</span>
         <span class="seg">${[[0,'Non visto'],[1,'Visto'],[2,'Catturato']].map(([v,l])=>`<button class="btn sm ${st===v?'':'ghost'}" data-act="dex-set" data-sp="${esc(key)}" data-v="${v}" aria-pressed="${st===v}" ${inTeam&&v<2?'disabled':''}>${l}</button>`).join('')}</span>
         <span class="small muted">${inTeam?'È nella squadra di un allenatore, quindi resta catturato.':markedByPlayersOnly(key)?'L\'hanno segnato i giocatori: «Non visto» lo rimette nell\'ombra.':STANDALONE?'Diventa visto quando apri uno scontro con questa specie.':'Diventa visto quando apri uno scontro con questa specie o quando un giocatore lo segna.'}</span>
@@ -1091,7 +1106,7 @@ function standaloneTexts(){const l=$('#lotte-lead');if(l)l.textContent='Uno scon
 /* ---------- aggiornamenti (solo versione GitHub): come nel Pokédex di Aethera ----------
    La versione nuova si scarica da sola in sottofondo; parte solo quando il giocatore tocca «Aggiorna»,
    così nessuno si ritrova la pagina ricaricata a metà lotta. I salvataggi non vengono toccati. */
-const APP_BUILD='19';
+const APP_BUILD='20';
 const UPD={reg:null,waiting:null,going:false,reloaded:false};
 function updReload(){if(UPD.reloaded)return;UPD.reloaded=true;location.reload()}
 function showUpdBar(w){UPD.waiting=w;const b=$('#updbar');if(b)b.hidden=false;document.body.classList.add('upd')}
@@ -1703,7 +1718,7 @@ function renderMoves(){
 }
 function renderAbilities(){
   const q=$('#ab-q').value.trim().toLowerCase(),nw=$('#ab-new').value;
-  const L=Object.entries(DATA.Abilities).filter(([n,a])=>(!nw||(nw==='new')===!!a.New)&&(!q||n.toLowerCase().includes(q)||(a.NameIT||'').toLowerCase().includes(q)||(a.EffectIT||'').toLowerCase().includes(q))).sort((a,b)=>(b[1].New?1:0)-(a[1].New?1:0)||AN(a[0]).localeCompare(AN(b[0]),'it'));
+  const L=Object.entries(DATA.Abilities).filter(([n,a])=>(!a.Gm||!isPlayerView())&&(!nw||(nw==='new')===!!a.New)&&(!q||n.toLowerCase().includes(q)||(a.NameIT||'').toLowerCase().includes(q)||(a.EffectIT||'').toLowerCase().includes(q))).sort((a,b)=>(b[1].New?1:0)-(a[1].New?1:0)||AN(a[0]).localeCompare(AN(b[0]),'it'));
   const vm=visMap();
   $('#ab-list').innerHTML=L.map(([n,a])=>{const h=[...(HOLDERS[n]||[])].filter(k=>vm(k)>=2).map(k=>SP[k]);
     return `<div class="lrow" style="--c:${a.New?'var(--warn)':'transparent'}"><div class="top"><b>${esc(AN(n))}</b>${AN(n)!==n?`<span class="small muted">${esc(n)}</span>`:''}${a.New?`<span class="badge-new">nuova${a.Origin==='card'?' · dalla scheda':''}</span>`:''}</div>
@@ -1769,6 +1784,36 @@ const KW=[
 function kwHTML(m){
   const t=(m.EffectIT||'')+' '+(m.Tags||[]).map(x=>TAG_IT[x]||'').join(' '),hit=KW.filter(k=>k[0].test(t));
   return (m.NoteIT?`<p class="kwnote"><b>Dal manuale.</b> ${esc(m.NoteIT)}</p>`:'')+(hit.length?`<details class="kw"><summary>Cosa vogliono dire i termini (${hit.length})</summary><dl>${hit.map(k=>`<dt>${k[1]}</dt><dd>${k[2]}</dd>`).join('')}</dl></details>`:'');
+}
+/* ======================= Pokémon degli allenatori (solo GM) ======================= */
+function pngStage(rank,n){if(rank==='Starter'||rank==='Rookie')return 0;if(rank==='Standard')return n===3?1:0;if(rank==='Advanced')return 1;return n-1}
+function renderPng(){
+  const box=$('#png-list'),G=DATA.Gm;
+  if(isPlayerView()){box.innerHTML='';return}
+  if(!G){box.innerHTML='<div class="empty"><b>Dati non disponibili</b>Non riesco a caricare i Pokémon degli allenatori. Controlla la connessione e riapri l\'app.</div>';return}
+  const trSel=$('#png-tr'),tySel=$('#png-type');
+  if(trSel.options.length<2)trSel.insertAdjacentHTML('beforeend',G.Trainers.map(t=>`<option value="${t.n}">${String(t.n).padStart(2,'0')} · ${esc(t.cls)} ${esc(t.name)} (${esc(t.rank)})</option>`).join(''));
+  if(!tySel.options.length)tySel.innerHTML='<option value="">Tutti i tipi</option>'+TYPES.map(t=>`<option value="${t}">${T_IT[t]}</option>`).join('');
+  const q=$('#png-q').value.trim().toLowerCase(),tr=trSel.value,ty=tySel.value,show=$('#png-show').value,view=($('#dex-grid')||{dataset:{}}).dataset.view||'';
+  const keys=[];let nShown=0;
+  const html=G.Trainers.filter(t=>!tr||String(t.n)===tr).map(t=>{
+    const tq=(t.cls+' '+t.name+' '+t.rank).toLowerCase(),tHit=q&&tq.includes(q);
+    const cards=t.lines.map(line=>{
+      // lo stadio schierato si conta sulla linea principale, senza le evoluzioni alternative
+      const main=[];for(const n of line){const p=spByName(n);if(!p)continue;if(main.length&&!(main[main.length-1].Evolutions||[]).some(e=>e.To===p.Name))break;main.push(p)}
+      const pick=main[Math.min(pngStage(t.rank,main.length),main.length-1)];
+      return line.map(n=>{const p=spByName(n);if(!p)return '';const isPick=p===pick;
+        if(show==='pick'&&!isPick)return '';if(show==='out'&&!p.Gm)return '';
+        if(ty&&!typesOf(p).includes(ty))return '';
+        if(q&&!tHit&&![p.Name,T_IT[p.Type1],T_IT[p.Type2],p.DexCategory,...[p.Ability1,p.Ability2,p.HiddenAbility].filter(Boolean).flatMap(a=>[a,AN(a)])].join(' ').toLowerCase().includes(q))return '';
+        keys.push(p.Key);nShown++;
+        return `<button class="dexcard${isPick?' pick':''}" data-sp="${esc(p.Key)}" style="--tc:${TC[p.Type1]||'transparent'}">${sprite(p)}
+          <span class="info"><span class="num">${p.Gm?'#'+String(p.Number).padStart(4,'0'):'<span class="index">nel Pokédex</span>'}</span><span class="nm">${esc(p.Name)}</span>
+          <span class="tl">${typesOf(p).map(chip).join('')}${rankTag(p.RecommendedRank)}</span></span></button>`}).join('')}).join('');
+    return cards?`<div class="pnghead"><b>${String(t.n).padStart(2,'0')} · ${esc(t.cls)} ${esc(t.name)}</b>${rankTag(t.rank)}</div><div class="dexgrid" data-view="${esc(view)}">${cards}</div>`:''}).join('');
+  UI.dexList=[...new Set(keys)];
+  $('#png-count').textContent=`${G.Trainers.length} allenatori · ${G.Species.length} Pokémon fuori dal Pokédex · ${nShown} schede mostrate`;
+  box.innerHTML=html||'<div class="empty"><b>Nessun Pokémon trovato</b>Prova a togliere un filtro o a cercare un altro nome.</div>';
 }
 function renderItems(){
   const vm=visMap();
@@ -1929,6 +1974,7 @@ document.addEventListener('change',e=>{
     case 'mv-type':case 'mv-cat':case 'mv-new':UI.mvShow=80;renderMoves();break;
     case 'ab-new':renderAbilities();break;
     case 'it-new':case 'it-cat':renderItems();break;
+    case 'png-tr':case 'png-type':case 'png-show':renderPng();break;
     case 'h-will':S.house.willBonus=clamp(parseInt(t.value)||0,0,10);saveHouse();break;
     case 'h-moves':S.house.movesBonus=clamp(parseInt(t.value)||0,0,10);saveHouse();break;
     case 'h-def':S.house.defOpt=parseInt(t.value)===1?1:2;saveHouse();renderCurrent();break;
@@ -1967,6 +2013,7 @@ document.addEventListener('input',e=>{
   const t=e.target;
   if(t.dataset&&t.dataset.tdef){setTdef(t);return}
   if(t.id==='dex-q'){later(renderDex);return}
+  if(t.id==='png-q'){later(renderPng);return}
   if(t.id==='mv-q'){UI.mvShow=80;later(renderMoves);return}
   if(t.id==='ab-q'){later(renderAbilities);return}
   if(t.id==='it-q'){later(renderItems);return}
